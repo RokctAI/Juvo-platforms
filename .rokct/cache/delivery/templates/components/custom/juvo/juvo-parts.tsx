@@ -147,7 +147,7 @@ export function JuvoFooter() {
             </a>
           ))}
         </nav>
-        <SiteCredit as="p" siteName={JUVO_SITE_NAME} className="made" heartClassName="heart" />
+        <SiteCredit as="p" siteName={JUVO_SITE_NAME} className="made" />
       </div>
     </footer>
   );
