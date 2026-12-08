@@ -1,4 +1,8 @@
 # Changelog
+## 1.5.0
+
+- fix(juvo): downloads go through this site's own `/download/<app>/<platform>` (new `app/download` route, a 302 to the newest release file, releases page as fallback), so no page shows a GitHub link (Ray 2026-12-07: every site hides it the way Supacharge does). The app pages' Android and Windows buttons and the landing's app cards use it.
+
 ## 1.4.0
 
 - feat(i18n): the Juvo landing, app and auth pages read in Afrikaans when the visitor picks AF, through base_sdk 1.66.0's `tx()` and the new copy file `app/lib/i18n/sdk/delivery.json` (`af.__phrases`). Machine-drafted Afrikaans; needs a fluent skim.
