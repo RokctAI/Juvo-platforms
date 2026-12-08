@@ -69,6 +69,7 @@ npm-debug.log*
 /app/(auth)/register/page.tsx
 /app/(auth)/register/register-view.tsx
 /app/(auth)/return-to.ts
+/app/(auth)/signup-source.ts
 /app/(auth)/tenant-host.ts
 /app/(auth)/tenant-link-database.ts
 /app/(auth)/tenant-link-single.ts
@@ -132,6 +133,7 @@ npm-debug.log*
 /app/admin/system/update/page.tsx
 /app/apps/\[app\]/page.tsx
 /app/brand-icon/route.tsx
+/app/download/\[app\]/\[platform\]/route.ts
 /app/indexnow-key.txt/route.ts
 /app/juvo/tour/\[app\]/\[device\]/\[file\]/route.ts
 /app/landing/page.tsx
@@ -145,6 +147,7 @@ npm-debug.log*
 /app/lib/paas-gateway.ts
 /app/lib/session.ts
 /app/lib/site-metadata.ts
+/app/link-workspace/page.tsx
 /app/llms.txt/route.ts
 /app/manager/content/brands/page.tsx
 /app/manager/layout.tsx
@@ -248,6 +251,7 @@ npm-debug.log*
 /components/custom/landing/site-shots.ts
 /components/custom/landing/testimonials-marquee.tsx
 /components/custom/language-toggle.tsx
+/components/custom/link-workspace-handoff.tsx
 /components/custom/menu-label.tsx
 /components/custom/nav/admin-nav.tsx
 /components/custom/nav/client-nav.tsx
@@ -274,8 +278,10 @@ npm-debug.log*
 /lib/actions/getSubscriptionPlans.ts
 /lib/drizzle/0000_faulty_black_crow.sql
 /lib/drizzle/0001_safe_mandarin.sql
+/lib/drizzle/0002_drop_chat_storage.sql
 /lib/drizzle/meta/0000_snapshot.json
 /lib/drizzle/meta/0001_snapshot.json
+/lib/drizzle/meta/0002_snapshot.json
 /lib/drizzle/meta/_journal.json
 /lib/site-data/generate.mjs
 /lib/site-data/generated.ts

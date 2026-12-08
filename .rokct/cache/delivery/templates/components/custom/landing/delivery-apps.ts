@@ -166,10 +166,10 @@ export const DELIVERY_APPS: DeliveryApp[] = [
     builds: [
       // paas_customer .github/workflows/release.yml: build_android: true ("Auto Release (Weekly)";
       // tags v2.8.9, v2.8.9-rc1 are its output).
-      { ...ANDROID, href: releasesPage("paas_customer"), shown: true },
+      { ...ANDROID, href: "/download/customer/android", shown: true },
       // Since 1.2.0: the release lane attaches the Windows installer (v1.2.12, 2026-10-20, carries
       // customer-windows-setup-v1.2.12.exe).
-      { ...DESKTOP, href: releasesPage("paas_customer"), shown: true },
+      { ...DESKTOP, href: "/download/customer/windows", shown: true },
       // demoted for now (Ray, 2026-09-09). gap: no iOS lane in any of the three repos and no App
       // Store listing; the href is the releases page rather than a URL nothing publishes.
       { ...IOS, href: releasesPage("paas_customer"), shown: false },
@@ -187,10 +187,10 @@ export const DELIVERY_APPS: DeliveryApp[] = [
     builds: [
       // paas_manager .github/workflows/release.yml: build_android: true; the v1.2.9 release carries
       // app-v1.2.9.apk.
-      { ...ANDROID, href: releasesPage("paas_manager"), shown: true },
+      { ...ANDROID, href: "/download/manager/android", shown: true },
       // paas_manager .github/workflows/release.yml: build_windows: true ("Build Windows desktop app
       // and attach it to releases"); the v1.2.9 release carries app-windows-v1.2.9.zip.
-      { ...DESKTOP, href: releasesPage("paas_manager"), shown: true },
+      { ...DESKTOP, href: "/download/manager/windows", shown: true },
       // demoted for now (Ray, 2026-09-09). gap: no iOS lane, no App Store listing.
       { ...IOS, href: releasesPage("paas_manager"), shown: false },
     ],
@@ -207,10 +207,10 @@ export const DELIVERY_APPS: DeliveryApp[] = [
     builds: [
       // paas_driver .github/workflows/release.yml: build_android: true (and build_hms: true, the
       // Huawei build of the same app); the v1.2.9 release carries app-v1.2.9.apk.
-      { ...ANDROID, href: releasesPage("paas_driver"), shown: true },
+      { ...ANDROID, href: "/download/driver/android", shown: true },
       // Since 1.2.0: the release lane attaches the Windows installer (v2.8.12, 2026-10-16, carries
       // driver-windows-setup-v2.8.12.exe).
-      { ...DESKTOP, href: releasesPage("paas_driver"), shown: true },
+      { ...DESKTOP, href: "/download/driver/windows", shown: true },
       // demoted for now (Ray, 2026-09-09). gap: no iOS lane, no App Store listing.
       { ...IOS, href: releasesPage("paas_driver"), shown: false },
     ],

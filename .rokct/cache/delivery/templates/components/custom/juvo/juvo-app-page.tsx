@@ -183,14 +183,14 @@ function Gallery({ page, tour }: { page: JuvoAppPage; tour: JuvoTour }) {
   );
 }
 
-function BuildLink({ build }: { build: JuvoBuild }) {
+function BuildLink({ app, build }: { app: JuvoAppId; build: JuvoBuild }) {
   const c = JUVO_APP_COMMON.builds;
   const words = c[build.id];
   const detail = build.direct
     ? [words.kind, build.version, formatBuildSize(build.bytes)].filter(Boolean).join(" · ")
     : c.page;
   return (
-    <a className="dlbig" href={build.href} rel="noopener" {...(build.direct ? {} : { target: "_blank" })}>
+    <a className="dlbig" href={build.direct ? `/download/${app}/${build.id}` : build.href} rel="noopener" {...(build.direct ? {} : { target: "_blank" })}>
       {build.id === "android" ? <RiAndroidLine size={28} aria-hidden /> : <RiWindowsLine size={28} aria-hidden />}
       <div>
         <b>{tx(words.label)}</b>
@@ -201,7 +201,7 @@ function BuildLink({ build }: { build: JuvoBuild }) {
   );
 }
 
-function Demo({ page, builds }: { page: JuvoAppPage; builds: JuvoBuild[] }) {
+function Demo({ app, page, builds }: { app: JuvoAppId; page: JuvoAppPage; builds: JuvoBuild[] }) {
   const c = JUVO_APP_COMMON;
   return (
     <section className="talk" id="demo">
@@ -213,7 +213,7 @@ function Demo({ page, builds }: { page: JuvoAppPage; builds: JuvoBuild[] }) {
             <p>{c.demoBody(page.name)}</p>
             <div className="dls">
               {builds.map((b) => (
-                <BuildLink key={b.id} build={b} />
+                <BuildLink key={b.id} app={app} build={b} />
               ))}
             </div>
           </div>
@@ -306,7 +306,7 @@ export function JuvoAppPageView({ app, tours, builds }: { app: JuvoAppId; tours:
           </div>
         </section>
         {tour ? <Gallery page={page} tour={tour} /> : null}
-        <Demo page={page} builds={builds} />
+        <Demo app={app} page={page} builds={builds} />
         <Others app={app} />
       </div>
     </JuvoFrame>
