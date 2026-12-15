@@ -273,7 +273,6 @@ html:has(.jv){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .jv footer nav{display:flex;gap:22px;flex-wrap:wrap}
 .jv footer a:hover{color:var(--ink)}
 .jv .made{display:inline-flex;align-items:center;gap:6px}
-.jv .heart{color:var(--brand);font-size:16px;line-height:1}
 @media (prefers-reduced-motion:no-preference){
 .jv .stage .phone,.jv .stage .tag{animation:jv-rise .9s cubic-bezier(.2,.7,.2,1) both}
 .jv .stage .p-m{animation-delay:0s}
@@ -535,7 +534,6 @@ html:has(.jv){scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 .jv .tile .ic,.jv .ch-copy .ic,.jv .other .ic{font-size:22px}
 .jv .stop .pin{color:inherit}
 .jv .lane .who svg{padding:7px}
-.jv .heart{color:var(--brand)}
 .jv footer .made{margin:0}
 
 /* a manager rule worth saying: works on its own */

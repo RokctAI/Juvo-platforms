@@ -1,4 +1,8 @@
 # Changelog
+## 1.5.1
+
+* The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.
+
 ## 1.5.0
 
 - fix(juvo): downloads go through this site's own `/download/<app>/<platform>` (new `app/download` route, a 302 to the newest release file, releases page as fallback), so no page shows a GitHub link (Ray 2026-12-07: every site hides it the way Supacharge does). The app pages' Android and Windows buttons and the landing's app cards use it.
