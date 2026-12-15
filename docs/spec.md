@@ -1,4 +1,4 @@
-# delivery-frontend — accepted brief
+# Juvo-platforms — accepted brief
 
 > Copied verbatim from https://github.com/RokctAI/factory/issues/129 at spawn time. Do not edit: this is the
 > record of what was accepted. Decisions taken while building belong in
