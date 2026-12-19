@@ -1,4 +1,8 @@
 # Changelog
+## 1.6.0
+
+* platform.juvo.app/landing no longer shows the old generic page ("Last-mile deliveries on a white-label delivery platform"). It sends visitors to the Juvo home at /, which has been the real home page since 1.2.0. Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). Built by Claude Duet.
+
 ## 1.5.1
 
 * The site credit's heart is base's red breathing heart (Ray, 2026-12-08: all sites use base's Built with ♥ by CORTEX). The footer no longer passes its own heartClassName or tints the heart. Needs base_sdk >= 1.72.0.
