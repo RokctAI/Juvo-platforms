@@ -1,4 +1,4 @@
-# delivery-frontend
+# Juvo-platforms
 
 Frontend shell for the delivery platform product, which PaaS folds into. The
 product is **juvo** (Ray, 2026-09-09: "deliveryplatform will be juvo so i will
