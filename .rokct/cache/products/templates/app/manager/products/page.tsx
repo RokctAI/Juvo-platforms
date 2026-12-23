@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiAddCircleLine, RiEditLine, RiDeleteBinLine } from "@remixicon/react";
+import { RiAddCircleLine, RiEditLine, RiDeleteBinLine } from "@remixicon/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -24,6 +24,7 @@ import { useEffect, useState } from "react";
 import { getProducts } from "@/app/actions/products/products";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { TablePageLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -65,11 +66,7 @@ export default function ProductsPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <TablePageLoading title={t("products.products")} columns={6} className="p-8 space-y-8" />;
   }
 
   return (

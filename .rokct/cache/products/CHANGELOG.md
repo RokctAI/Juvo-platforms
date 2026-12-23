@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.2
+
+* The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.3.1
+
+* Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.3.0
 
 * feat(i18n): 53 hardcoded screen labels, headings, buttons,

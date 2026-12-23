@@ -16,10 +16,10 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getAllCategories } from "@/app/actions/products/admin/products";
+import { TablePageLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -49,11 +49,7 @@ export default function AdminCategoriesPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <TablePageLoading title={t("products.categories")} columns={2} className="p-8 space-y-8" />;
   }
 
   return (

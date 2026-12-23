@@ -16,11 +16,11 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getAllProductExtraGroups } from "@/app/actions/products/admin/products";
 import { Badge } from "@/components/ui/badge";
+import { TableRowsLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -64,11 +64,7 @@ export default function ProductExtrasPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center">
-                  <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              <TableRowsLoading columns={3} />
             ) : extras.length === 0 ? (
               <TableRow>
                 <TableCell

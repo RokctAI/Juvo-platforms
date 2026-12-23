@@ -16,11 +16,11 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getAllProducts } from "@/app/actions/products/admin/products";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TablePageLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -50,11 +50,7 @@ export default function AdminProductsPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <TablePageLoading title={t("products.product_management")} columns={4} className="p-8 space-y-8" />;
   }
 
   return (

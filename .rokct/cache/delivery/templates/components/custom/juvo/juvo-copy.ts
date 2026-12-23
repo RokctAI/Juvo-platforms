@@ -502,7 +502,7 @@ export interface JuvoAppPage {
   gallerySkip: string[];
   /** Whether the full tour offers the tablet run too. */
   galleryTablet: boolean;
-  demo: { email: string; steps: string[] };
+  demo: { email: { name: string; site: string }; steps: string[] };
   /** A Ray rule worth saying on the page, if any. */
   note?: { icon: JuvoIcon; title: string; text: string };
 }

@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiFileTextLine } from "@remixicon/react";
+import { RiFileTextLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { TablePageLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -59,11 +60,7 @@ export default function ReceiptsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <TablePageLoading title={t("products.recipes_receipts")} columns={3} className="p-8 space-y-8" />;
   }
 
   return (

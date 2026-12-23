@@ -27,7 +27,9 @@
 import { RiAndroidLine, RiArrowRightSLine, RiArrowRightUpLine, RiDownload2Line, RiWindowsLine } from "@remixicon/react";
 import Link from "next/link";
 
-import { JuvoCopy, JuvoDeviceSwitch } from "./juvo-client";
+import { HiddenEmail } from "@/components/custom/hidden-email.client";
+
+import { JuvoCopyEmail, JuvoDeviceSwitch } from "./juvo-client";
 import { JUVO_APP_COMMON, JUVO_APP_ORDER, JUVO_APP_PAGES, juvoAppHref, type JuvoAppPage, type JuvoChapter } from "./juvo-copy";
 import { JuvoGlyph } from "./juvo-icons";
 import type { JuvoTour } from "./juvo-load";
@@ -227,8 +229,8 @@ function Demo({ app, page, builds }: { app: JuvoAppId; page: JuvoAppPage; builds
             <div className="field">
               <span className="flabel">{tx(c.email)}</span>
               <div className="val">
-                <code>{tx(page.demo.email)}</code>
-                <JuvoCopy value={page.demo.email} label={c.copy} done={c.copied} />
+                <code><HiddenEmail {...page.demo.email} link={false} /></code>
+                <JuvoCopyEmail email={page.demo.email} label={c.copy} done={c.copied} />
               </div>
             </div>
             <div className="field">

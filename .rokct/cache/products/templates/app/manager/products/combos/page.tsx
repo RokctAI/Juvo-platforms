@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiAddLine, RiDeleteBinLine, RiBox3Line } from "@remixicon/react";
+import { RiAddLine, RiDeleteBinLine, RiBox3Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CardsPageLoading, ShimmerMark } from "@/components/ui/loading-shapes";
 import t from "@/app/lib/i18n";
 
 export default function CombosPage() {
@@ -95,11 +96,7 @@ export default function CombosPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("app.paas.dashboard.products.combos.title")} grid="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" className="p-8 space-y-8" />;
   }
 
   return (
@@ -195,7 +192,7 @@ export default function CombosPage() {
           <DialogFooter>
             <Button onClick={handleSubmit} disabled={processing}>
               {processing ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <ShimmerMark />
               ) : (
                 t("common.create")
               )}

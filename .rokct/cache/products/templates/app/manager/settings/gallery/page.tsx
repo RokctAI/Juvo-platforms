@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiAddLine, RiDeleteBinLine, RiImageLine as ImageIcon } from "@remixicon/react";
+import { RiAddLine, RiDeleteBinLine, RiImageLine as ImageIcon } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -28,6 +28,7 @@ import {
 import { ImageUpload } from "@/components/custom/image-upload";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CardsPageLoading, ShimmerMark } from "@/components/ui/loading-shapes";
 import t from "@/app/lib/i18n";
 
 export default function GalleryPage() {
@@ -87,11 +88,7 @@ export default function GalleryPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("app.paas.dashboard.settings.gallery.title")} grid="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" picture className="p-8 space-y-8" />;
   }
 
   return (
@@ -162,7 +159,7 @@ export default function GalleryPage() {
           <DialogFooter>
             <Button onClick={handleSubmit} disabled={processing}>
               {processing ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <ShimmerMark />
               ) : (
                 t("common.create")
               )}
