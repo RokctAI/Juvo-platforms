@@ -16,11 +16,11 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getShopCategories } from "@/app/actions/merchants/admin/shops";
 import { Badge } from "@/components/ui/badge";
+import { TableRowsLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -63,11 +63,7 @@ export default function ShopCategoriesPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={2} className="h-24 text-center">
-                  <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              <TableRowsLoading columns={2} />
             ) : categories.length === 0 ? (
               <TableRow>
                 <TableCell

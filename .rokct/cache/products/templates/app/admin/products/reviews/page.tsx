@@ -17,11 +17,12 @@
 "use client";
 
 import { format } from "date-fns";
-import { RiLoader4Line, RiStarLine } from "@remixicon/react";
+import { RiStarLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getAllProductReviews } from "@/app/actions/products/admin/products";
 import { Badge } from "@/components/ui/badge";
+import { TableRowsLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -67,11 +68,7 @@ export default function ProductReviewsPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              <TableRowsLoading columns={5} />
             ) : reviews.length === 0 ? (
               <TableRow>
                 <TableCell

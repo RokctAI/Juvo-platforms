@@ -1,6 +1,6 @@
 {
   "name": "products_sdk",
-  "version": "1.3.0",
+  "version": "1.3.2",
   "installs": [
     {
       "from": "templates/app/actions/products/upload.ts",
@@ -153,6 +153,7 @@
     "components/ui/dialog.tsx",
     "components/ui/input.tsx",
     "components/ui/label.tsx",
+    "components/ui/loading-shapes.tsx",
     "components/ui/table.tsx",
     "components/ui/textarea.tsx"
   ],

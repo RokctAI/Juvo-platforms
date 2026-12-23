@@ -17,10 +17,10 @@
 "use client";
 
 import { format } from "date-fns";
-import { RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 import { getAllReceipts } from "@/app/actions/products/admin/products";
+import { TableRowsLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -64,11 +64,7 @@ export default function ProductReceiptsPage() {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center">
-                  <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                </TableCell>
-              </TableRow>
+              <TableRowsLoading columns={3} />
             ) : receipts.length === 0 ? (
               <TableRow>
                 <TableCell

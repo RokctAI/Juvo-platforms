@@ -52,7 +52,6 @@ MANIFEST = os.path.join(SDK_ROOT, "manifest.json")
 CHANGELOG = os.path.join(SDK_ROOT, "CHANGELOG.md")
 TEMPLATES = os.path.join(SDK_ROOT, "templates")
 
-VERSION = "1.6.0"
 
 JUVO = "components/custom/juvo"
 COPY = JUVO + "/juvo-copy.ts"
@@ -107,11 +106,10 @@ class ManifestTest(unittest.TestCase):
         with open(MANIFEST, encoding="utf-8") as fh:
             self.manifest = json.load(fh)
 
-    def test_version_and_changelog_head(self):
-        self.assertEqual(self.manifest["version"], VERSION)
+    def test_changelog_leads_with_the_manifest_version(self):
         with open(CHANGELOG, encoding="utf-8") as fh:
             lines = [l.rstrip("\n") for l in fh if l.strip()]
-        self.assertEqual(lines[1], "## %s" % VERSION)
+        self.assertEqual(lines[1], "## %s" % self.manifest["version"])
 
     def test_installs_the_site_directories(self):
         pairs = {(i["from"], i["to"]) for i in self.manifest["installs"]}
@@ -226,8 +224,10 @@ class DemoAccountsTest(unittest.TestCase):
         apps = read(APPS)
         block = apps[apps.index("export const DELIVERY_DEMO_LOGINS"):]
         block = block[: block.index("};")]
-        found = dict(re.findall(r"(\w+): \"([^\"]+)\"", block))
+        found = {app: name + "@" + site for app, name, site in re.findall(r"(\w+): \{ name: \"([^\"]+)\", site: \"([^\"]+)\" \}", block)}
         self.assertEqual(found, DEMO_LOGINS)
+        # Ray 2026-12-23: no public page carries an address in one piece.
+        self.assertNotRegex(re.sub(r"//.*|/\*.*?\*/", "", apps + read(COPY), flags=re.S), r"[\w.]+@demo\.")
 
     def test_every_app_page_signs_in_with_its_own_login(self):
         copy = read(COPY)

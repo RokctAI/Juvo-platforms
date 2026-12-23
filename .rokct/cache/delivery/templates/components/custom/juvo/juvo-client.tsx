@@ -34,6 +34,7 @@ import { useTheme } from "next-themes";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { HeaderAuthSlot } from "@/components/custom/header-auth-slot";
+import { wholeEmail, type EmailParts } from "@/components/custom/landing/hidden-email";
 
 import type { JuvoFlowStep, JuvoIcon, JuvoNavLink } from "./juvo-copy";
 import { JuvoGlyph } from "./juvo-icons";
@@ -411,7 +412,8 @@ export function JuvoDeviceSwitch({
   );
 }
 
-export function JuvoCopy({ value, label, done }: { value: string; label: string; done: string }) {
+/** Copies a demo email. The address is put together when it is copied, never carried by the page in one piece. */
+export function JuvoCopyEmail({ email, label, done }: { email: EmailParts; label: string; done: string }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -428,7 +430,7 @@ export function JuvoCopy({ value, label, done }: { value: string; label: string;
       className={copied ? "copy done" : "copy"}
       aria-label={copied ? done : label}
       onClick={() => {
-        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(value).then(mark, mark);
+        if (navigator.clipboard?.writeText) navigator.clipboard.writeText(wholeEmail(email)).then(mark, mark);
         else mark();
       }}
     >

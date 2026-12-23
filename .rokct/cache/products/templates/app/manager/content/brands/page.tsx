@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiAddLine, RiPencilLine, RiDeleteBinLine } from "@remixicon/react";
+import { RiAddLine, RiPencilLine, RiDeleteBinLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -45,6 +45,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ShimmerMark, TablePageLoading } from "@/components/ui/loading-shapes";
 import t from "@/app/lib/i18n";
 import {
   Table,
@@ -144,11 +145,7 @@ export default function BrandsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <TablePageLoading title={t("app.paas.dashboard.content.brands.title")} columns={4} className="p-8 space-y-8" />;
   }
 
   return (
@@ -290,7 +287,7 @@ export default function BrandsPage() {
           <DialogFooter>
             <Button onClick={handleSubmit} disabled={processing}>
               {processing ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <ShimmerMark />
               ) : editing ? (
                 t("app.paas.dashboard.content.brands.btn_update")
               ) : (

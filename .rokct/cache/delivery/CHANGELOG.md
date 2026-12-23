@@ -1,4 +1,15 @@
 # Changelog
+## 1.6.3
+
+* The demo sign-in addresses on Juvo's app pages are hidden from the programs that collect addresses for spam (Ray 2026-12-23: "Hide emails everywhere then so all sites have it hidden to bots"). They show and copy as before. Needs base_sdk 1.82.0. Built by Claude Duet.
+## 1.6.2
+
+* The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.6.1
+
+* Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.6.0
 
 * platform.juvo.app/landing no longer shows the old generic page ("Last-mile deliveries on a white-label delivery platform"). It sends visitors to the Juvo home at /, which has been the real home page since 1.2.0. Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). Built by Claude Duet.
