@@ -14,23 +14,22 @@
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
-// ==========================================
-// [GENERATED TEMPLATE FILE]
-// This file was installed from: base_sdk
-// Feel free to modify and customize this code.
-// Note: If you edit this file, the SDK installer will detect your changes
-// and automatically skip overwriting it during future upgrades.
-// ==========================================
-
 import { cn } from "@/lib/utils";
 
+import styles from "./skeleton.module.css";
+
+/** One shimmering block: a light sweeps across it while something loads (Ray, 2026-12-22: "no spinners, shimmers only"). */
 function Skeleton({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-md bg-muted", className)}
+      className={cn(
+        "relative overflow-hidden rounded-md bg-muted",
+        styles.shimmer,
+        className,
+      )}
       {...props}
     />
   );
