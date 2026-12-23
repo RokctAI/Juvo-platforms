@@ -39,7 +39,7 @@ export const JUVO_AUTH_COPY = {
   forgot: {
     kicker: "Juvo Platforms · Account help",
     title: ["Lost your", "password?"],
-    lede: "Password reset is not self-service yet. Get in touch with us and we will help you back in.",
+    lede: "We email you a code, and with it you choose a new one.",
   },
   points: [
     "A customer app, a merchant app and a driver app",

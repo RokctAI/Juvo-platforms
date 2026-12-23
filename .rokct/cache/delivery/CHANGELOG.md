@@ -1,4 +1,8 @@
 # Changelog
+## 1.6.4
+
+* Juvo's "Forgot password" page no longer says that you can't reset a password yourself: the page does that now, with a code by email (found on the live page, 2026-12-23). Built by Claude Duet.
+
 ## 1.6.3
 
 * The demo sign-in addresses on Juvo's app pages are hidden from the programs that collect addresses for spam (Ray 2026-12-23: "Hide emails everywhere then so all sites have it hidden to bots"). They show and copy as before. Needs base_sdk 1.82.0. Built by Claude Duet.
