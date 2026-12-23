@@ -4,11 +4,11 @@
   "app_type": "deliveryplatform",
   "protocol": {
     "git": "https://github.com/RokctAI/The-Rokct-Protocol",
-    "ref": "8b7927572305749100f0924c876c2036602e303f",
+    "ref": "de28fefd5fa5a95cd223e239cff93c49fe21c399",
     "vendored": ".rokct/cache/_composer",
     "files": {
       "sdk_composer.py": "b437f486a72eed54418ee56bc464e3c016d83a0175d35f28adfd2a9fc37ca943",
-      "sdk_installer_base.py": "d98a6a1ec8ee75d9bea57191b207df749f5dc04a1edabdb543a295087c454dcb"
+      "sdk_installer_base.py": "56a2752cebc5e875f71667749ea20167fbf599556ac4e0601a3f846ffca172b7"
     }
   },
   "sdks": [
