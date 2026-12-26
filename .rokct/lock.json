@@ -67,10 +67,10 @@
       "git": "https://github.com/RokctAI/zones",
       "path": "../zones/delivery/nextjs",
       "ref": "main",
-      "commit": "71083ec314e4abe99e33723804cf542f2413a4ef",
-      "version": "1.6.4",
+      "commit": "b5ef2f52cbac8f6e37a1f053fddad149f4fb0f3e",
+      "version": "1.7.0",
       "install_py_sha256": "8ca4ef31c258f0ac3fca917f875522a5714cbcb410bf5a803cf5a648e2d3caed",
-      "content_sha256": "c16c8343b3500a16efa9f680ae675c378858e5368efca8151d49e65397c8e586"
+      "content_sha256": "1119a26c66fbac60e89e99e302f682c9b9ab3de4b7d5b879f43aeec8e0434003"
     }
   ]
 }
