@@ -30,17 +30,18 @@
 //                                              paas_manager): the screen is an embedded
 //                                              PNG, every label vector text
 //
-// So nothing here is a committed picture. The site reads the feature guide
-// (juvo-load.ts) to learn which file each step is today, and draws every
-// picture through its own route, app/juvo/tour/[app]/[device]/[file], which
-// fetches the file from the repo's main branch and keeps the last good
-// copy. A step is named by its SLUG ("driver_route"), never by its number,
+// So nothing here is a committed picture. While the site is BUILT,
+// scripts/juvo-tour-fetch.mjs reads the feature guide and every picture from
+// main and writes them as plain files under public/juvo/tour, in the sizes
+// the pages ask for (since 1.7.0; until then the running site fetched and
+// resized them, and held them in memory). A step is named by its SLUG ("driver_route"), never by its number,
 // so a tour that gains or loses a step renumbers the files and the page
 // still finds each one.
 //
 // The pure half: the repos, the file rules, the guide and gallery parsers
-// and the snapshot the page falls back to while a guide cannot be read. No
-// Next import, so the route, the pages and the tests reach the same answer.
+// and the snapshot the page falls back to where the build step hasn't run. No
+// import at all, and only types Node can strip, so the build script runs this
+// same file and the pages and the tests reach the same answer.
 
 /** The three apps, in Ray's order. */
 export type JuvoAppId = "customer" | "manager" | "driver";
@@ -65,10 +66,7 @@ export const JUVO_TOUR_BRANCH = "main";
 /** Where raw repo files are read from unless JUVO_TOUR_RAW_ORIGIN says otherwise. */
 export const JUVO_TOUR_RAW_ORIGIN = "https://raw.githubusercontent.com";
 
-/** How often a cached tour file is checked against the repo (seconds). */
-export const JUVO_TOUR_REVALIDATE_SECONDS = 3600;
-
-/** No tour file this size or bigger is served. */
+/** No tour file this size or bigger is used. */
 export const JUVO_TOUR_MAX_BYTES = 4_000_000;
 
 /** The folder of each run, under the repo root. */
@@ -90,6 +88,22 @@ export const JUVO_TOUR_SIZES: Record<"phone" | "tablet", { width: number; height
   tablet: { width: 2560, height: 1600 },
 };
 
+/** The widths each picture is made in; the browser picks one (`srcSet`). */
+export const JUVO_TOUR_WIDTHS: Record<"phone" | "tablet", readonly number[]> = {
+  phone: [256, 384, 640, 1080],
+  tablet: [384, 640, 1080, 1920],
+};
+
+/** The apps whose pages draw tablet pictures. */
+export const JUVO_TOUR_TABLET_APPS: readonly JuvoAppId[] = ["manager"];
+
+/** The screens rendered from code that the pages draw (marketing/tour/svg). */
+export const JUVO_TOUR_SCREENS: Record<JuvoAppId, readonly string[]> = {
+  customer: [],
+  manager: [],
+  driver: ["driver-profile-light.clean.svg", "driver-profile-dark.clean.svg"],
+};
+
 const SHOT_RE = /^(\d{2,3})-([a-z0-9_]+)\.png$/;
 const SVG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:clean|annotated)\.svg$/;
 
@@ -101,7 +115,7 @@ export function isJuvoTourDevice(id: string): id is JuvoTourDevice {
   return (JUVO_TOUR_DEVICES as readonly string[]).includes(id);
 }
 
-/** Whether `file` is a name the route may fetch for `device`: nothing else ever leaves the repo's tour folder. */
+/** Whether `file` is a name the build may fetch for `device`: nothing else ever leaves the repo's tour folder. */
 export function isJuvoTourFile(device: JuvoTourDevice, file: string): boolean {
   return device === "svg" ? SVG_RE.test(file) : SHOT_RE.test(file);
 }
@@ -112,29 +126,25 @@ export function tourSlugOf(file: string): string | null {
   return m ? m[2] : null;
 }
 
-/** The raw URL of a repo file on the tour branch. */
-export function juvoTourRawUrl(app: JuvoAppId, path: string, origin: string = JUVO_TOUR_RAW_ORIGIN): string {
-  return `${origin.replace(/\/+$/, "")}/${JUVO_APP_REPOS[app]}/${JUVO_TOUR_BRANCH}/${path}`;
-}
-
-/** The raw URL of one tour picture. */
-export function juvoTourFileUrl(
+/** The raw URL of a repo file, on the tour branch or at one commit of it. */
+export function juvoTourRawUrl(
   app: JuvoAppId,
-  device: JuvoTourDevice,
-  file: string,
+  path: string,
   origin: string = JUVO_TOUR_RAW_ORIGIN,
+  ref: string = JUVO_TOUR_BRANCH,
 ): string {
-  return juvoTourRawUrl(app, `${JUVO_TOUR_DIRS[device]}/${file}`, origin);
+  return `${origin.replace(/\/+$/, "")}/${JUVO_APP_REPOS[app]}/${ref}/${path}`;
 }
 
-/** Where the site loads a tour picture from: its own route, never GitHub. */
-export function juvoTourSrc(app: JuvoAppId, device: JuvoTourDevice, file: string): string {
-  return `/juvo/tour/${app}/${device}/${file}`;
+/** Where the site has a tour picture: a file the build made, in one width (an SVG has none). */
+export function juvoTourSrc(app: JuvoAppId, device: JuvoTourDevice, file: string, width?: number): string {
+  const name = device === "svg" ? file : `${file.replace(/\.png$/, "")}-${width ?? JUVO_TOUR_WIDTHS[device].at(-1)}.webp`;
+  return `/juvo/tour/${app}/${device}/${name}`;
 }
 
-/** The content type the route answers a tour file with. */
-export function juvoTourContentType(device: JuvoTourDevice): string {
-  return device === "svg" ? "image/svg+xml" : "image/png";
+/** Every width of a picture, for an <img>'s `srcSet`. */
+export function juvoTourSrcSet(app: JuvoAppId, device: "phone" | "tablet", file: string): string {
+  return JUVO_TOUR_WIDTHS[device].map((w) => `${juvoTourSrc(app, device, file, w)} ${w}w`).join(", ");
 }
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -142,10 +152,10 @@ const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 export type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
 
 /**
- * Whether fetched bytes are what the route may serve: a PNG for the phone
+ * Whether fetched bytes are what the site may show: a PNG for the phone
  * and tablet runs, an SVG document for the svg folder, under the size cap.
- * raw.githubusercontent.com answers every file as text/plain, so the route
- * names the type itself - and only after the bytes say it is that type.
+ * raw.githubusercontent.com answers every file as text/plain, so only the
+ * bytes can say what type a file is.
  */
 export function checkJuvoTourBytes(device: JuvoTourDevice, bytes: Uint8Array): Checked<Uint8Array> {
   if (bytes.byteLength === 0) return { ok: false, reason: "empty file" };
@@ -234,10 +244,8 @@ export function stepFor(steps: readonly JuvoTourStep[], slug: string): JuvoTourS
 
 /**
  * The tour as it stood when this SDK version was cut (each repo's
- * feature-guide.md on main, 2026-11-01): the page draws these files while
- * a guide cannot be read, so a GitHub outage costs the newest captions,
- * never the pictures. File names and titles only - the pictures are still
- * fetched live.
+ * feature-guide.md on main, 2026-11-01): what the pages list where the
+ * build step hasn't run (a local `next dev`). File names and titles only.
  */
 export const JUVO_TOUR_SNAPSHOT: Record<JuvoAppId, ReadonlyArray<readonly [string, string]>> = {
   customer: [

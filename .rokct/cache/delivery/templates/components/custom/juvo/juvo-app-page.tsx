@@ -35,7 +35,7 @@ import { JuvoGlyph } from "./juvo-icons";
 import type { JuvoTour } from "./juvo-load";
 import { Device, Display, JuvoFrame, Phone, Tablet, ThemedScreen, resolveShot, type JuvoTours } from "./juvo-parts";
 import { formatBuildSize, type JuvoBuild } from "./juvo-releases";
-import { JUVO_TOUR_SIZES, isExcluded, juvoTourSrc, stepFor, type JuvoAppId, type JuvoTourStep } from "./juvo-tour";
+import { JUVO_TOUR_SIZES, isExcluded, juvoTourSrc, juvoTourSrcSet, stepFor, type JuvoAppId, type JuvoTourStep } from "./juvo-tour";
 
 import { tx } from "@/app/lib/i18n/phrases";
 /** The steps the full tour shows: the guide's, minus the README gallery's exclusions and the page's own skips. */
@@ -134,7 +134,13 @@ function GalleryGrid({ app, steps, device }: { app: JuvoAppId; steps: JuvoTourSt
   return (
     <div className={device === "tablet" ? "gallery wide" : "gallery"}>
       {steps.map((s) => {
-        const img = { src: juvoTourSrc(app, device, s.file), width: size.width, height: size.height, alt: s.title };
+        const img = {
+          src: juvoTourSrc(app, device, s.file),
+          srcSet: juvoTourSrcSet(app, device, s.file),
+          width: size.width,
+          height: size.height,
+          alt: s.title,
+        };
         return (
           <figure key={s.file}>
             {device === "tablet" ? (

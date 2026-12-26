@@ -1,4 +1,8 @@
 # Changelog
+## 1.7.0
+
+* The app pictures on the Juvo site are fetched while the site is built and served as plain files (Ray 2026-12-26: "Why don't those pictures not fetch during build and keep as files not in memory?"). Before, the running site fetched them from GitHub and resized them on the server, and kept the memory it used for that. `scripts/juvo-tour-fetch.mjs` reads each app's guide and pictures at one commit and makes them in the widths the pages ask for; a build that can't get one stops, so the live site keeps what it has. The `/juvo/tour` route and Next's image optimizer are out of these pages. New pictures arrive with the next build. The host must run the script as its npm `prebuild` and have `sharp`. Built by Claude Duet.
+
 ## 1.6.4
 
 * Juvo's "Forgot password" page no longer says that you can't reset a password yourself: the page does that now, with a code by email (found on the live page, 2026-12-23). Built by Claude Duet.

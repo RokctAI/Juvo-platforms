@@ -1,0 +1,144 @@
+/*
+ * Copyright (c) 2026 ROKCT INTELLIGENCE (PTY) LTD
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published
+ * by the Free Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+// Fetches the app pictures of the Juvo site while the site is built
+// (delivery_sdk 1.7.0). Ray, 2026-12-26: "Why don't those pictures not
+// fetch during build and keep as files not in memory?" The host runs it as
+// its npm `prebuild`, after scripts/compose.sh:
+//
+//   node scripts/juvo-tour-fetch.mjs
+//
+// For each app it reads the tour on main (one commit for the whole app, so
+// the guide and its pictures always belong together), makes every picture
+// in the sizes the pages ask for, and writes
+//
+//   public/juvo/tour/<app>/<device>/<name>-<width>.webp   plain files
+//   public/juvo/tour/<app>/svg/<name>.svg
+//   components/custom/juvo/juvo-tour-data.json            the steps and captions
+//
+// so the running site reads nothing from GitHub, resizes nothing and keeps
+// no picture in memory. New pictures arrive with the next build.
+//
+// Nothing half done: when a file can't be had after a few tries, or isn't
+// what it should be, the build stops here and says which one. The site that
+// is live stays as it is, with the pictures it has.
+//
+//   JUVO_TOUR_RAW_ORIGIN   where raw repo files are read (default
+//                          https://raw.githubusercontent.com)
+
+import { execFileSync } from "node:child_process";
+import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "public/juvo/tour");
+const DATA = path.join(ROOT, "components/custom/juvo/juvo-tour-data.json");
+const TRIES = 5;
+const AT_ONCE = 6;
+
+// The same rules the pages use (Node runs the TypeScript file as it is).
+const tour = await import(pathToFileURL(path.join(ROOT, "components/custom/juvo/juvo-tour.ts")).href);
+const { default: sharp } = await import("sharp");
+const origin = process.env.JUVO_TOUR_RAW_ORIGIN?.trim() || tour.JUVO_TOUR_RAW_ORIGIN;
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function read(url) {
+  let last;
+  for (let i = 0; i < TRIES; i++) {
+    if (i) await wait(1000 * 2 ** i);
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      last = `answered ${res.status}`;
+    } catch (error) {
+      last = error instanceof Error ? error.message : String(error);
+    }
+  }
+  throw new Error(`${url}: ${last}, after ${TRIES} tries`);
+}
+
+/** Today's commit of an app's main branch; the branch name where git can't tell. */
+function commitOf(app) {
+  try {
+    const out = execFileSync("git", ["ls-remote", `https://github.com/${tour.JUVO_APP_REPOS[app]}`, `refs/heads/${tour.JUVO_TOUR_BRANCH}`], {
+      encoding: "utf8",
+      timeout: 30000,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    const sha = out.slice(0, 40);
+    if (/^[0-9a-f]{40}$/.test(sha)) return sha;
+  } catch {
+    // no git here, or GitHub's git side is down: the raw files may still answer
+  }
+  return tour.JUVO_TOUR_BRANCH;
+}
+
+async function each(items, work) {
+  const queue = [...items];
+  await Promise.all(
+    Array.from({ length: AT_ONCE }, async () => {
+      for (let item = queue.shift(); item; item = queue.shift()) await work(item);
+    }),
+  );
+}
+
+async function main() {
+  const fresh = `${OUT}.new`;
+  await rm(fresh, { recursive: true, force: true });
+  const data = {};
+  const files = [];
+  for (const app of tour.JUVO_APP_IDS) {
+    const ref = commitOf(app);
+    const at = (file) => tour.juvoTourRawUrl(app, file, origin, ref);
+    const text = async (file) => new TextDecoder().decode(await read(at(file)));
+    const steps = tour.parseFeatureGuide(await text(tour.JUVO_TOUR_GUIDE));
+    if (steps.length === 0) throw new Error(`${app}: the feature guide has no steps`);
+    data[app] = { steps, exclusions: tour.parseGalleryExclusions(await text(tour.JUVO_TOUR_GALLERY)) };
+    const devices = tour.JUVO_TOUR_TABLET_APPS.includes(app) ? ["phone", "tablet"] : ["phone"];
+    for (const device of devices) for (const step of steps) files.push({ app, device, file: step.file, at });
+    for (const file of tour.JUVO_TOUR_SCREENS[app]) files.push({ app, device: "svg", file, at });
+  }
+  let bytes = 0;
+  await each(files, async ({ app, device, file, at }) => {
+    if (!tour.isJuvoTourFile(device, file)) throw new Error(`${app}: ${file} is not a tour file name`);
+    const checked = tour.checkJuvoTourBytes(device, await read(at(`${tour.JUVO_TOUR_DIRS[device]}/${file}`)));
+    if (!checked.ok) throw new Error(`${app}/${device}/${file}: ${checked.reason}`);
+    const put = async (src, content) => {
+      const to = path.join(fresh, path.relative("/juvo/tour", src));
+      await mkdir(path.dirname(to), { recursive: true });
+      await writeFile(to, content);
+      bytes += content.length;
+    };
+    if (device === "svg") return put(tour.juvoTourSrc(app, device, file), checked.value);
+    for (const width of tour.JUVO_TOUR_WIDTHS[device]) {
+      await put(tour.juvoTourSrc(app, device, file, width), await sharp(checked.value).resize({ width, withoutEnlargement: true }).webp({ quality: 75 }).toBuffer());
+    }
+  });
+  await rm(OUT, { recursive: true, force: true });
+  await rename(fresh, OUT);
+  await writeFile(DATA, `${JSON.stringify(data, null, 2)}\n`);
+  console.log(`[juvo] ${files.length} tour pictures ready as files, ${(bytes / 1e6).toFixed(1)} MB`);
+}
+
+try {
+  await main();
+} catch (error) {
+  await rm(`${OUT}.new`, { recursive: true, force: true });
+  console.error(`[juvo] The app pictures could not be fetched, so this build stops and the live site stays as it is.\n[juvo] ${error instanceof Error ? error.message : error}`);
+  process.exit(1);
+}

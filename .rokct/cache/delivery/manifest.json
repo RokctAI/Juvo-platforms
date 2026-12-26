@@ -1,6 +1,6 @@
 {
   "name": "delivery_sdk",
-  "version": "1.6.4",
+  "version": "1.7.0",
   "_comment_version_1_6_0": "1.5.1 -> 1.6.0 (built by Claude Duet, 2026-12-19; Ray: \"/landing seem to be old ... check all my sites for landing\"): platform.juvo.app/landing still drew base_sdk's generic composed landing (the hero, What the platform does, Three apps) that / stopped sending visitors to in 1.1.2, when the Juvo home took over /. The SDK now registers one line in base_sdk 1.75.0's landing-redirect registry, { id: \"delivery-landing-redirect\", to: \"/\" }, so /landing sends visitors to the Juvo home. Needs base_sdk >= 1.75.0 (components/custom/landing/landing-redirect.ts is now in requires). The / page is unchanged.",
   "_comment_version_1_3_1": "1.3.1: landing sections rise and fade in as they scroll into view (CSS scroll-driven, no JS, off under reduced motion; Ray 2026-11-20 motion pass). Nothing to install.",
   "installs": [
@@ -85,8 +85,8 @@
       "to": "app/apps"
     },
     {
-      "from": "templates/app/juvo",
-      "to": "app/juvo"
+      "from": "templates/scripts/juvo-tour-fetch.mjs",
+      "to": "scripts/juvo-tour-fetch.mjs"
     },
     {
       "from": "templates/app/download",
