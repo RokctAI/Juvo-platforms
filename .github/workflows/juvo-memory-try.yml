@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   compare:
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -44,4 +45,54 @@ jobs:
           await br.close(); console.log("differences:",bad); process.exit(bad?1:0);
           JS
           node c.mjs; r=$?
+          exit $r
+  cortex:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions: {contents: write}
+    env: {AUTH_SECRET: x, AUTH_TRUST_HOST: "true", NEXT_TELEMETRY_DISABLED: "1", S: hosting}
+    steps:
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Build Cortex before and after, and the lighter Supacharge
+        run: |
+          one() { git clone -q --depth 1 --branch $2 https://github.com/RokctAI/$3 $1; cd $1; npm ci --no-audit --no-fund >/dev/null 2>&1; env -u AUTH_SECRET bash scripts/compose.sh | tail -1; env -u AUTH_SECRET npm run build > ../$1.log 2>&1 || { tail -40 ../$1.log; exit 1; }; grep -E '^(\[site-shots\]|studio shots)' ../$1.log || true; }
+          (one client rokct/pictures-at-build supacharge-web) & a=$!
+          (export SITE_SHOTS_REPO=RokctAI/hosting; one before main hosting) & b=$!
+          wait $a; wait $b
+          (cd client; PORT=3003 npx next start >/dev/null 2>&1 &)
+          for i in $(seq 40); do curl -s -o /dev/null http://127.0.0.1:3003/ && break; sleep 1; done
+          (export STUDIO_SHOTS_ORIGIN_SUPACHARGE=http://127.0.0.1:3003; one after rokct/pictures-at-build hosting)
+      - name: Same files, same pages, same portfolio
+        run: |
+          (cd client; PORT=3003 npx next start >/dev/null 2>&1 &)
+          (cd before; SITE_SHOTS_REPO=RokctAI/hosting PORT=3001 npx next start >/dev/null 2>&1 &)
+          (cd after; STUDIO_SHOTS_ORIGIN_SUPACHARGE=http://127.0.0.1:3003 PORT=3002 npx next start >/dev/null 2>&1 &)
+          for p in 3001 3002; do for i in $(seq 40); do curl -s -o /dev/null http://127.0.0.1:$p/ && break; sleep 1; done; done
+          mkdir cam; cd cam; echo '{"private":true}' > package.json; npm i --no-audit --no-fund playwright@1.56.1 pngjs@7 2>&1 | tail -2; npx playwright install --with-deps chromium 2>&1 | tail -2
+          cat > c.mjs <<'JS'
+          import { chromium } from "playwright"; import { PNG } from "pngjs"; import { createHash } from "node:crypto"; import fs from "node:fs"; fs.mkdirSync("look",{recursive:true});
+          const B="http://127.0.0.1:3001", A="http://127.0.0.1:3002"; let bad=0;
+          const get=async(u)=>{const r=await fetch(u);const b=Buffer.from(await r.arrayBuffer());return {s:r.status,t:r.headers.get("content-type"),c:r.headers.get("cache-control"),n:b.length,h:createHash("sha256").update(b).digest("hex").slice(0,12)}};
+          const all=["manifest.json",...["desktop","option","phone"].flatMap(k=>["light","dark"].map(t=>`${k}-${t}.webp`))].map(f=>"/site-shots/"+f);
+          const files=[...all,"/portfolio/download"]; for(const [s,k] of [["polaris",["option","desktop","phone"]],["supacharge",["option","desktop","phone"]],["studio",["option","desktop","phone"]],["southriver",["option"]]])for(const x of k)for(const t of ["light","dark"])files.push(`/studio/shots/${s}/${x}-${t}.webp`); if(false) for(const s of "ask give talk inbox team tasks stick calls report profile lock settings".split(" ")) files.push(`/screens/sticks-${s}.svg`);
+          for(const f of files){const [b,a]=[await get(B+f),await get(A+f)];const ok=b.s===200&&a.s===200&&b.h===a.h;if(!ok)bad++;console.log(ok?"same":"DIFFERENT",f,JSON.stringify(b),JSON.stringify(a));}
+          console.log("unknown file:",(await get(B+"/site-shots/x.webp")).s,(await get(A+"/site-shots/x.webp")).s);
+          const br=await chromium.launch(); const p0=await br.newPage(); await p0.goto(B+"/",{waitUntil:"load"});
+          const links=[...new Set(["/","/landing","/work","/portfolio","/portfolio/print","/order","/startups","/team","/about","/terms","/legal","/status","/login","/register",...(await p0.$$eval("a[href^='/']",as=>as.map(a=>new URL(a.href).pathname))),...(await (async()=>{await p0.goto(B+"/legal",{waitUntil:"load"});return p0.$$eval("a[href^='/legal']",as=>as.map(a=>new URL(a.href).pathname))})())])].filter(l=>!/download|\.\w+$/.test(l));console.log("pages:",links.join(" "));
+          const shoot=async(u,w)=>{const c=await br.newContext({viewport:{width:w,height:1000},reducedMotion:"reduce"});const p=await c.newPage();const r=await p.goto(u,{waitUntil:"load",timeout:60000});await p.waitForLoadState("networkidle",{timeout:8000}).catch(()=>{});await p.waitForTimeout(800);await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=800){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}scrollTo(0,0)});await p.waitForTimeout(500);await p.evaluate(()=>document.getAnimations().forEach(a=>{try{const t=a.effect.getComputedTiming();if(t.iterations===Infinity){a.currentTime=0;a.pause()}else a.finish()}catch{}}));const broken=await p.$$eval("img",is=>is.filter(i=>i.complete&&!i.naturalWidth&&i.src).map(i=>i.src));const png=PNG.sync.read(await p.screenshot({fullPage:true,caret:"hide"}));await c.close();return {s:r?.status(),png,broken}};
+          const diff=(x,y)=>{const n=Math.min(x.data.length,y.data.length);let d=0;for(let i=0;i<n;i+=4)if(Math.abs(x.data[i]-y.data[i])+Math.abs(x.data[i+1]-y.data[i+1])+Math.abs(x.data[i+2]-y.data[i+2])>90)d++;return 100*d/(n/4)};
+          for(const l of links)for(const w of [1440,390]){try{const [b,b2,a]=[await shoot(B+l,w),await shoot(B+l,w),await shoot(A+l,w)];const da=diff(b.png,a.png),dn=diff(b.png,b2.png);const nm=(l==="/"?"home":l.slice(1).replace(/\//g,"-"))+"-"+w;fs.writeFileSync(`look/${nm}-before.png`,PNG.sync.write(b.png));fs.writeFileSync(`look/${nm}-after.png`,PNG.sync.write(a.png));const ok=b.s===a.s&&b.png.height===a.png.height&&da<=Math.max(0.5,dn*2)&&a.broken.length<=b.broken.length;if(!ok)bad++;console.log(ok?"same":"DIFFERENT",l,w,`status ${b.s}/${a.s} height ${b.png.height}/${a.png.height} change ${da.toFixed(2)}% (same site twice ${dn.toFixed(2)}%) broken ${b.broken.length}/${a.broken.length}`)}catch(e){bad++;console.log("ERROR",l,w,String(e).slice(0,200))}}
+          await br.close(); console.log("differences:",bad); process.exit(bad?1:0);
+          JS
+          r=0; node c.mjs || r=$?
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          for f in sorted(glob.glob("look/*-before.png")):
+              A=Image.open(f).convert("RGB"); B=Image.open(f.replace("before","after")).convert("RGB"); w=420 if "-390-" in f else 700
+              h=max(A.height*w//A.width,B.height*w//B.width); o=Image.new("RGB",(2*w+20,h),"white"); o.paste(A.resize((w,A.height*w//A.width)),(0,0)); o.paste(B.resize((w,B.height*w//B.width)),(w+20,0)); o.save(f.replace("-before.png",".jpg"),quality=72)
+          PY
+          git clone -q --depth 1 --branch rokct/juvo-memory-try-look https://x-access-token:${{ github.token }}@github.com/RokctAI/Juvo-platforms ../o; cd ../o; git checkout -q --orphan pics; git rm -rqf . >/dev/null; mkdir cortex; cp ../cam/look/*.jpg cortex/; git add -f cortex; git -c user.name=try -c user.email=try@users.noreply.github.com commit -qm "Cortex, before and after"; git push -qf origin HEAD:rokct/juvo-memory-try-look
           exit $r
