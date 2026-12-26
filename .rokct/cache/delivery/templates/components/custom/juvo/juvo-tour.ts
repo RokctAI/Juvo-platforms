@@ -63,9 +63,12 @@ export const JUVO_APP_REPOS: Record<JuvoAppId, string> = {
 /** The branch the tour commits its output to. */
 export const JUVO_TOUR_BRANCH = "main";
 
+<<<<<<< HEAD
 /** Where raw repo files are read from unless JUVO_TOUR_RAW_ORIGIN says otherwise. */
 export const JUVO_TOUR_RAW_ORIGIN = "https://raw.githubusercontent.com";
 
+=======
+>>>>>>> rokct/juvo-pictures-at-build
 /** No tour file this size or bigger is used. */
 export const JUVO_TOUR_MAX_BYTES = 4_000_000;
 
@@ -126,6 +129,7 @@ export function tourSlugOf(file: string): string | null {
   return m ? m[2] : null;
 }
 
+<<<<<<< HEAD
 /** The raw URL of a repo file, on the tour branch or at one commit of it. */
 export function juvoTourRawUrl(
   app: JuvoAppId,
@@ -136,6 +140,8 @@ export function juvoTourRawUrl(
   return `${origin.replace(/\/+$/, "")}/${JUVO_APP_REPOS[app]}/${ref}/${path}`;
 }
 
+=======
+>>>>>>> rokct/juvo-pictures-at-build
 /** Where the site has a tour picture: a file the build made, in one width (an SVG has none). */
 export function juvoTourSrc(app: JuvoAppId, device: JuvoTourDevice, file: string, width?: number): string {
   const name = device === "svg" ? file : `${file.replace(/\.png$/, "")}-${width ?? JUVO_TOUR_WIDTHS[device].at(-1)}.webp`;
@@ -154,8 +160,12 @@ export type Checked<T> = { ok: true; value: T } | { ok: false; reason: string };
 /**
  * Whether fetched bytes are what the site may show: a PNG for the phone
  * and tablet runs, an SVG document for the svg folder, under the size cap.
+<<<<<<< HEAD
  * raw.githubusercontent.com answers every file as text/plain, so only the
  * bytes can say what type a file is.
+=======
+ * Only the bytes say what type a file is.
+>>>>>>> rokct/juvo-pictures-at-build
  */
 export function checkJuvoTourBytes(device: JuvoTourDevice, bytes: Uint8Array): Checked<Uint8Array> {
   if (bytes.byteLength === 0) return { ok: false, reason: "empty file" };

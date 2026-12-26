@@ -153,7 +153,11 @@ class NoCommittedShotsTest(unittest.TestCase):
             pairs = {(i["from"], i["to"]) for i in json.load(fh)["installs"]}
         self.assertIn(("templates/" + FETCH, FETCH), pairs)
         fetch = read(FETCH)
+<<<<<<< HEAD
         for guard in ("isJuvoTourFile", "checkJuvoTourBytes", "process.exit(1)"):
+=======
+        for guard in ("isJuvoTourFile", "checkJuvoTourBytes", "process.exitCode = 1"):
+>>>>>>> rokct/juvo-pictures-at-build
             self.assertIn(guard, fetch)
 
     def test_running_site_fetches_and_resizes_no_picture(self):

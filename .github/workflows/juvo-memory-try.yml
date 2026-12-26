@@ -3,7 +3,7 @@ on:
   push:
     branches: [rokct/juvo-memory-try]
 permissions:
-  contents: read
+  contents: write
 jobs:
   look:
     strategy:
@@ -26,3 +26,25 @@ jobs:
           done; done; ls -la shots
       - uses: actions/upload-artifact@v4
         with: {name: "shots-${{ matrix.kind }}", path: shots}
+  compare:
+    needs: look
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: s}
+      - run: |
+          python3 -c "import PIL" 2>/dev/null || sudo apt-get install -y -qq python3-pil >/dev/null
+          python3 - <<'PY'
+          from PIL import Image,ImageChops
+          import glob,os
+          os.makedirs("look",exist_ok=True)
+          for a in sorted(glob.glob("s/shots-before/*.png")):
+              n=os.path.basename(a); A=Image.open(a).convert("RGB"); B=Image.open(a.replace("before","after")).convert("RGB")
+              h=ImageChops.difference(A,B).convert("L").histogram(); t=A.width*A.height
+              print(n,A.size,B.size,"differs slightly %.2f%%, clearly %.2f%%"%(100*sum(h[9:])/t,100*sum(h[41:])/t))
+              w=600; H=int(A.height*w/A.width); o=Image.new("RGB",(2*w+10,H),"red")
+              o.paste(A.resize((w,H)),(0,0)); o.paste(B.resize((w,H)),(w+10,0)); o.save("look/"+n.replace("png","jpg"),quality=70)
+          PY
+          git config user.name try; git config user.email try@users.noreply.github.com
+          git checkout -q -b rokct/juvo-memory-try-look; git add -f look; git commit -qm look; git push -qf origin HEAD

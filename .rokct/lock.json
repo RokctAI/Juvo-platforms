@@ -67,10 +67,17 @@
       "git": "https://github.com/RokctAI/zones",
       "path": "../zones/delivery/nextjs",
       "ref": "main",
+<<<<<<< HEAD
       "commit": "7ee2e31a607d363c113118c068a94d17d8a2abb9",
       "version": "1.7.0",
       "install_py_sha256": "8ca4ef31c258f0ac3fca917f875522a5714cbcb410bf5a803cf5a648e2d3caed",
       "content_sha256": "0a7c73ae9000a95eac41d438fe2facd5dfe774375faa0afbcf76a9dbf98f6a18"
+=======
+      "commit": "b5ef2f52cbac8f6e37a1f053fddad149f4fb0f3e",
+      "version": "1.7.0",
+      "install_py_sha256": "8ca4ef31c258f0ac3fca917f875522a5714cbcb410bf5a803cf5a648e2d3caed",
+      "content_sha256": "1119a26c66fbac60e89e99e302f682c9b9ab3de4b7d5b879f43aeec8e0434003"
+>>>>>>> rokct/juvo-pictures-at-build
     }
   ]
 }
