@@ -1,46 +1,28 @@
-name: Juvo memory try-out (temporary, this branch only)
+name: Juvo look check (temporary, this branch only)
 on:
   push:
     branches: [rokct/juvo-memory-try]
 permissions:
   contents: read
 jobs:
-  measure:
+  look:
     strategy:
-      fail-fast: false
-      matrix:
-        # before: main as it is. fetch-only: main, but the pictures skip Next's resizer (does fetching alone fill it?).
-        # after: this branch.
-        kind: [before, fetch-only, after]
+      matrix: {kind: [before, after]}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0, persist-credentials: false, path: src}
-      - name: Build it the way the live image is built
-        run: |
-          cd src
-          cp .github/measure.mjs "$RUNNER_TEMP/"
-          [ "${{ matrix.kind }}" = after ] || git checkout -q origin/main
-          python3 - "${{ matrix.kind }}" <<'PY'
-          import re,sys,json,hashlib
-          if sys.argv[1]=="after": raise SystemExit
-          # two days of hourly refreshes in minutes: a cached picture is old after 5 seconds, not an hour
-          PY
-          docker run --rm -v "$PWD:/app" -w /app -e NEXT_TELEMETRY_DISABLED=1 -e KIND=${{ matrix.kind }} node:24-bookworm bash -ec '
-            npm ci --no-audit --no-fund >/dev/null
-            bash scripts/compose.sh | tail -1
-            if [ "$KIND" != after ]; then
-              sed -i "s/JUVO_TOUR_REVALIDATE_SECONDS = 3600/JUVO_TOUR_REVALIDATE_SECONDS = 5/" components/custom/juvo/juvo-tour.ts
-              grep -n "REVALIDATE_SECONDS = " components/custom/juvo/juvo-tour.ts
-            fi
-            [ "$KIND" != fetch-only ] || sed -i "s/^  images: {/  images: { unoptimized: true,/" next.config.mjs
-            npm run build 2>&1 | grep -E "juvo|error|Error|○|ƒ|●" | grep -E "juvo|rror|apps| / " | head
-            npm prune --omit=dev --no-audit --no-fund >/dev/null'
-      - name: Same visits, 512 MB as on the server
-        run: |
-          cd src
-          docker run -d --name site -m 512m --memory-swap 1g -v "$PWD:/app" -w /app -e NODE_ENV=production -e PORT=3000 -e HOSTNAME=0.0.0.0 -e AUTH_SECRET=x -e AUTH_TRUST_HOST=true -p 3000:3000 node:24-bookworm-slim node_modules/.bin/next start >/dev/null
-          for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:3000/favicon.ico && break; sleep 1; done
-          KIND=${{ matrix.kind }} node "$RUNNER_TEMP/measure.mjs"
-          docker logs site 2>&1 | grep -v "^$" | sort | uniq -c | sort -rn | head -8
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: |
+          [ ${{ matrix.kind }} = after ] || git checkout -q origin/main
+          npm ci --no-audit --no-fund >/dev/null; bash scripts/compose.sh | tail -1; npm run build >/dev/null
+          AUTH_SECRET=x AUTH_TRUST_HOST=true PORT=3000 npx next start >/dev/null 2>&1 &
+          for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          mkdir -p shots
+          for p in home: customer:apps/customer manager:apps/manager driver:apps/driver; do for s in 1440,9000 500,12000; do
+            google-chrome --headless=new --no-sandbox --hide-scrollbars --force-prefers-reduced-motion --window-size=$s --virtual-time-budget=20000 --screenshot=shots/${p%%:*}-${s%%,*}.png http://127.0.0.1:3000/${p#*:} 2>/dev/null
+          done; done; ls -la shots
+      - uses: actions/upload-artifact@v4
+        with: {name: "shots-${{ matrix.kind }}", path: shots}
