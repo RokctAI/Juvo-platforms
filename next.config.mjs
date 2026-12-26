@@ -26,7 +26,10 @@ const nextConfig = {
       {
         source: "/juvo/tour/:path*",
         headers: [
-          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" },
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, stale-while-revalidate=604800",
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
         ],
       },
