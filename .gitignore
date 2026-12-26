@@ -142,7 +142,6 @@ npm-debug.log*
 /app/brand-icon/route.tsx
 /app/download/\[app\]/\[platform\]/route.ts
 /app/indexnow-key.txt/route.ts
-/app/juvo/tour/\[app\]/\[device\]/\[file\]/route.ts
 /app/landing/page.tsx
 /app/lib/ai-discovery.ts
 /app/lib/i18n/phrases.ts
@@ -225,6 +224,7 @@ npm-debug.log*
 /components/custom/juvo/juvo-media.tsx
 /components/custom/juvo/juvo-parts.tsx
 /components/custom/juvo/juvo-releases.ts
+/components/custom/juvo/juvo-tour-data.json
 /components/custom/juvo/juvo-tour.ts
 /components/custom/juvo/juvo.css
 /components/custom/landing-content.tsx
@@ -314,8 +314,13 @@ npm-debug.log*
 /public/brand/marks/google-play.svg
 /public/brand/marks/windows.svg
 /public/juvo/juvo-mark.svg
+/scripts/juvo-tour-fetch.mjs
 /types/next-auth.d.ts
 # @rokct-composed-end
 
 # Written by scripts/compose.sh on every compose (SDK copy registry).
 app/lib/i18n/sdk-registry.ts
+
+# The app pictures, fetched by scripts/juvo-tour-fetch.mjs on every build.
+/public/juvo/tour/
+/public/juvo/tour.new/

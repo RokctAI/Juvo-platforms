@@ -32,7 +32,7 @@ import { JUVO_BRAND, JUVO_FOOTER, JUVO_HEADER, JUVO_NAV, JUVO_SITE_NAME, type Ju
 import { juvoFontClassName } from "./juvo-fonts";
 import type { JuvoTour } from "./juvo-load";
 import { JuvoImg, type JuvoImage } from "./juvo-media";
-import { JUVO_TOUR_SIZES, juvoTourSrc, stepFor, type JuvoAppId } from "./juvo-tour";
+import { JUVO_TOUR_SIZES, juvoTourSrc, juvoTourSrcSet, stepFor, type JuvoAppId } from "./juvo-tour";
 
 import { tx } from "@/app/lib/i18n/phrases";
 export type JuvoTours = Partial<Record<JuvoAppId, JuvoTour>>;
@@ -43,7 +43,13 @@ export function resolveShot(tours: JuvoTours, shot: JuvoShot): JuvoImage | null 
   const step = tour ? stepFor(tour.steps, shot.slug) : null;
   if (!step) return null;
   const size = JUVO_TOUR_SIZES[shot.device];
-  return { src: juvoTourSrc(shot.app, shot.device, step.file), width: size.width, height: size.height, alt: shot.alt };
+  return {
+    src: juvoTourSrc(shot.app, shot.device, step.file),
+    srcSet: juvoTourSrcSet(shot.app, shot.device, step.file),
+    width: size.width,
+    height: size.height,
+    alt: shot.alt,
+  };
 }
 
 const PHONE_SIZES = "(max-width: 720px) 46vw, 260px";
