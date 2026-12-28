@@ -21,15 +21,10 @@ import { revalidatePath } from "next/cache";
 
 export async function getBrands() {
   try {
-    const shop = await paasCall("api.user.get_user_shop");
-
-    const brands = await paasCall("api.brand.get_brands", {
+    return await paasCall("api.seller_product.get_seller_brands", {
       limit_start: 0,
       limit_page_length: 100,
     });
-
-    // Filter brands for current shop
-    return brands.filter((b: any) => b.shop === shop.name);
   } catch (error) {
     console.error("Failed to fetch brands:", error);
     return [];

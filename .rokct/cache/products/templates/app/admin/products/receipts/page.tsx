@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/table";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function ProductReceiptsPage() {
   const [receipts, setReceipts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,7 +81,7 @@ export default function ProductReceiptsPage() {
                   <TableCell className="font-medium">{receipt.name}</TableCell>
                   <TableCell>{receipt.product}</TableCell>
                   <TableCell>
-                    {format(new Date(receipt.creation), "PPP")}
+                    {format(storedMoment(receipt.creation), "PPP")}
                   </TableCell>
                 </TableRow>
               ))

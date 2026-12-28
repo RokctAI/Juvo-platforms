@@ -21,16 +21,19 @@ import { revalidatePath } from "next/cache";
 
 export async function getCategories() {
   try {
-    const shop = await paasCall("api.user.get_user_shop");
-
-    if (!shop) {
-      return [];
-    }
-
-    const categories = await paasCall("api.category.get_categories", {
-      shop_id: shop.name,
+    // The shop's own list, with those that still wait to be approved.
+    const answer = await paasCall("api.seller_product.get_seller_categories", {
+      limit_start: 0,
+      limit_page_length: 100,
+      mine: 1,
     });
-    return categories;
+    return (answer?.data ?? []).map((c: any) => ({
+      name: c.uuid,
+      category_name: c.translation?.title ?? c.id,
+      image: c.img ?? "",
+      active: c.active ? 1 : 0,
+      status: c.status,
+    }));
   } catch (error) {
     console.error("Failed to fetch categories:", error);
     return [];

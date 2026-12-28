@@ -63,6 +63,10 @@ npm-debug.log*
 /app/(auth)/forgot-password/forgot-password-view.tsx
 /app/(auth)/forgot-password/page.tsx
 /app/(auth)/forgot-password/use-password-reset.ts
+/app/(auth)/invite.ts
+/app/(auth)/join/join-view.tsx
+/app/(auth)/join/page.tsx
+/app/(auth)/join/use-join.ts
 /app/(auth)/login/brand-heading.ts
 /app/(auth)/login/login-view.tsx
 /app/(auth)/login/page.tsx
@@ -153,6 +157,7 @@ npm-debug.log*
 /app/lib/paas-gateway.ts
 /app/lib/session.ts
 /app/lib/site-metadata.ts
+/app/lib/stored-time.ts
 /app/link-workspace/page.tsx
 /app/llms.txt/route.ts
 /app/manager/content/brands/page.tsx
@@ -179,11 +184,14 @@ npm-debug.log*
 /app/services/base/tenant-hosts.ts
 /app/services/base/visitor-call.ts
 /app/services/control/global_settings.ts
+/app/site-chat/head/\[key\]/route.ts
+/app/site-chat/route.ts
 /app/site-shots/\[file\]/route.ts
 /app/styles/rokct-marquee.css
 /app/styles/rokct-rise.css
 /app/styles/rokct-scroll.css
 /app/twitter-image.tsx
+/app/website-chat.json/route.ts
 /components/admin/GenericReport.tsx
 /components/custom/app-sidebar.tsx
 /components/custom/auth-form.tsx
@@ -257,6 +265,9 @@ npm-debug.log*
 /components/custom/landing/page-sections.ts
 /components/custom/landing/plans-query.ts
 /components/custom/landing/platform-glyphs.tsx
+/components/custom/landing/site-chat-desk.ts
+/components/custom/landing/site-chat-heads.ts
+/components/custom/landing/site-chat.ts
 /components/custom/landing/site-credit.ts
 /components/custom/landing/site-frame.ts
 /components/custom/landing/site-metadata.ts
@@ -276,6 +287,9 @@ npm-debug.log*
 /components/custom/paas-login.tsx
 /components/custom/session-provider.tsx
 /components/custom/site-back-to-top.ts
+/components/custom/site-chat.client.tsx
+/components/custom/site-chat.css
+/components/custom/site-chat.tsx
 /components/custom/site-credit.tsx
 /components/custom/site-frame.tsx
 /components/custom/site-shell.tsx
@@ -286,6 +300,7 @@ npm-debug.log*
 /components/ui/date-range-picker.tsx
 /components/ui/loading-shapes.tsx
 /components/ui/skeleton.module.css
+/components/ui/stored-time.tsx
 /db/index.ts
 /db/migrate.ts
 /db/schema.ts
@@ -315,6 +330,7 @@ npm-debug.log*
 /public/brand/marks/windows.svg
 /public/juvo/juvo-mark.svg
 /scripts/juvo-tour-fetch.mjs
+/scripts/site-shots-fetch.mjs
 /types/next-auth.d.ts
 # @rokct-composed-end
 

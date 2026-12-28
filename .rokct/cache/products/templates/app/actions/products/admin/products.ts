@@ -22,10 +22,16 @@ import { revalidatePath } from "next/cache";
 export async function getAllProducts(page: number = 1, limit: number = 20) {
   const start = (page - 1) * limit;
   try {
-    return await paasCall("api.product.get_products", {
+    const answer = await paasCall("api.product.get_products", {
       limit_start: start,
       limit_page_length: limit,
     });
+    return (answer?.data ?? []).map((p: any) => ({
+      name: p.translation?.title ?? p.id,
+      shop: p.shop_id,
+      price: p.stock?.price ?? 0,
+      is_active: p.active,
+    }));
   } catch (error) {
     console.error("Failed to fetch products:", error);
     return [];
@@ -35,12 +41,34 @@ export async function getAllProducts(page: number = 1, limit: number = 20) {
 export async function getAllCategories(page: number = 1, limit: number = 20) {
   const start = (page - 1) * limit;
   try {
-    return await paasCall("api.category.get_categories", {
+    const answer = await paasCall("api.category.get_categories", {
       limit_start: start,
       limit_page_length: limit,
     });
+    return (answer?.data ?? []).map((c: any) => ({
+      name: c.translation?.title ?? c.id,
+      description: c.translation?.description,
+    }));
   } catch (error) {
     console.error("Failed to fetch categories:", error);
+    return [];
+  }
+}
+
+export async function getAllBrands(page: number = 1, limit: number = 20) {
+  const start = (page - 1) * limit;
+  try {
+    const answer = await paasCall("api.brand.get_brands", {
+      limit_start: start,
+      limit_page_length: limit,
+    });
+    return (answer?.data ?? []).map((b: any) => ({
+      name: b.id,
+      title: b.title,
+      image: b.img,
+    }));
+  } catch (error) {
+    console.error("Failed to fetch brands:", error);
     return [];
   }
 }

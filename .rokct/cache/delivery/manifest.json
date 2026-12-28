@@ -1,6 +1,6 @@
 {
   "name": "delivery_sdk",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "_comment_version_1_6_0": "1.5.1 -> 1.6.0 (built by Claude Duet, 2026-12-19; Ray: \"/landing seem to be old ... check all my sites for landing\"): platform.juvo.app/landing still drew base_sdk's generic composed landing (the hero, What the platform does, Three apps) that / stopped sending visitors to in 1.1.2, when the Juvo home took over /. The SDK now registers one line in base_sdk 1.75.0's landing-redirect registry, { id: \"delivery-landing-redirect\", to: \"/\" }, so /landing sends visitors to the Juvo home. Needs base_sdk >= 1.75.0 (components/custom/landing/landing-redirect.ts is now in requires). The / page is unchanged.",
   "_comment_version_1_3_1": "1.3.1: landing sections rise and fade in as they scroll into view (CSS scroll-driven, no JS, off under reduced motion; Ray 2026-11-20 motion pass). Nothing to install.",
   "installs": [
@@ -202,7 +202,8 @@
     "components/ui/table.tsx",
     "app/lib/i18n/phrases.ts",
     "components/custom/landing/landing-redirect.ts",
-    "components/ui/loading-shapes.tsx"
+    "components/ui/loading-shapes.tsx",
+    "app/lib/stored-time.ts"
   ],
   "_comment": {
     "components/ui/loading-shapes.tsx": "The shimmering rows and marks the admin page and the site show while something loads.",
@@ -240,7 +241,8 @@
     "components/custom/theme-provider.tsx": "host shell (next-themes' provider with attribute=\"class\": the Juvo header's theme switch calls useTheme and juvo.css keys its dark tokens off the html.dark class)",
     "juvo": "1.2.0 (Ray, 2026-11-01, on the approved concept: \"i cant complain but do v2. and respect the footer rule\"): the Juvo site. `/` (app/(chat)/page.tsx, step 3) renders components/custom/juvo/juvo-home.tsx instead of redirecting to /landing, and app/apps/[app]/page.tsx serves /apps/customer, /apps/manager and /apps/driver, one page per paas app with its features, its latest release's Android APK and Windows installer (juvo-releases.ts, read from GitHub's releases API, the release page when a file cannot be named) and its demo account (customer@, manager@, driver@demo.rokct.ai, the addresses auth_sdk >= 1.13.0 signs in locally in every app build). Every picture is the app's own guided-tour output on its repo's main branch (marketing/tour/screenshots, tablet/screenshots, svg), read through app/juvo/tour/[app]/[device]/[file]/route.ts, checked (PNG or SVG bytes, size cap) and cached an hour; the steps are resolved by slug against the live feature guide, with juvo-tour.ts's snapshot of file names as the fallback. Nothing in the site is a committed screenshot. The header is the site's own (a menu at every width, a phone panel below 1081px, the theme switch, the Log in / Sign up pair through base_sdk >= 1.60.0's HeaderAuthSlot, the logo linking to /); the footer is base's SiteCredit line and the links, no wordmark. Styles are components/custom/juvo/juvo.css, scoped to .jv; faces are Archivo and IBM Plex Mono, OFL, through next/font/local. Remixicon only (@remixicon/react, which the host carries).",
     "app/lib/i18n/phrases.ts": "installed by base_sdk >= 1.66.0 (tx(), the phrase translation the landing draws its words through)",
-    "components/custom/landing/landing-redirect.ts": "installed by base_sdk >= 1.75.0 (the landing-redirect registry the delivery-landing-redirect integration targets: /landing sends visitors to the Juvo home at /)"
+    "components/custom/landing/landing-redirect.ts": "installed by base_sdk >= 1.75.0 (the landing-redirect registry the delivery-landing-redirect integration targets: /landing sends visitors to the Juvo home at /)",
+    "app/lib/stored-time.ts": "base_sdk >= 1.84.0: storedMoment, the times the server stored, read on its own clock."
   },
   "_comment_version_1_4_0": "1.4.0: the Juvo landing, app and auth pages read in Afrikaans when the visitor picks AF: display text goes through base_sdk >= 1.66.0's tx() (app/lib/i18n/phrases.ts) and the new copy file app/lib/i18n/sdk/delivery.json carries the phrase book (af.__phrases). Machine-drafted Afrikaans; needs a fluent skim."
 }

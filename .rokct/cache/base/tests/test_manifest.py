@@ -25,6 +25,7 @@ so the two things that must never silently break are: every install source
 exists, and every registry carries exactly ONE marker pair. Stdlib only.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -32,6 +33,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SDK_ROOT = os.path.abspath(os.path.join(HERE, os.pardir))
@@ -70,6 +72,7 @@ BRAND_ICON_INSTALL = ("templates/app/brand-icon/route.tsx", "app/brand-icon/rout
 KERNEL = os.path.join(SDK_ROOT, "src", "services")
 KERNEL_TENANT_HOSTS = os.path.join(KERNEL, "tenant-hosts.ts")
 KERNEL_TENANT_HOST_CONTROL = os.path.join(KERNEL, "tenant-host-control.ts")
+STORED_TIME_TESTS = os.path.join(HERE, "stored-time.test.mts")
 TENANT_HOST_CONTROL_TESTS = os.path.join(HERE, "tenant-host-control.test.mts")
 # base_sdk 1.30.0: platformCall's one retry on the tenant's other origin.
 KERNEL_PLATFORM_GATEWAY = os.path.join(KERNEL, "platform-gateway.ts")
@@ -189,6 +192,8 @@ SITE_SHOTS_TESTS = os.path.join(HERE, "site-shots.test.mts")
 SITE_SHOTS_INSTALLS = {
     "templates/components/custom/landing/site-shots.ts": "components/custom/landing/site-shots.ts",
     "templates/app/site-shots": "app/site-shots",
+    # 1.83.0: the same files fetched while the site is built.
+    "templates/scripts/site-shots-fetch.mjs": "scripts/site-shots-fetch.mjs",
 }
 # base_sdk 1.58.0: the shared flip card, lms_sdk's LmsFlipCard moved here.
 FLIP_CARD = os.path.join(SDK_ROOT, "templates", "components", "custom", "flip-card.tsx")
@@ -572,6 +577,20 @@ class TestManifest(unittest.TestCase):
         for name in ("resolveTenantSiteForRequest", "TENANT_SITE_HEADER", "requestHost", "isPublicHost"):
             self.assertIn(f"  {name},", index, f"index.ts does not export {name}")
 
+    def test_stored_times_are_read_on_the_servers_clock_wherever_the_reader_is(self):
+        """app/lib/stored-time.ts under node, on a computer in each of these time zones."""
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copy(os.path.join(HERE, "..", "templates", "app", "lib", "stored-time.ts"), tmp)
+            shutil.copy(STORED_TIME_TESTS, tmp)
+            for zone in ("UTC", "Africa/Johannesburg", "America/New_York", "Europe/London"):
+                run = subprocess.run(
+                    ["node", "--experimental-strip-types", "--no-warnings", "--test",
+                     os.path.join(tmp, "stored-time.test.mts")],
+                    capture_output=True, text=True, timeout=120, cwd=tmp, env=dict(os.environ, TZ=zone),
+                )
+                self.assertEqual(run.returncode, 0, zone + run.stdout + run.stderr)
+                self.assertRegex(run.stdout, re.compile(r"^# pass 5$", re.M), zone + run.stdout)
+
     def test_tenant_host_control_behaviour_under_node(self):
         # Executed for real: the kernel's services are staged into a temp
         # dir with their relative imports given the `.ts` node's loader
@@ -787,7 +806,7 @@ class TestManifest(unittest.TestCase):
         self.assertIn("<SiteTheme />", entry)
         self.assertIn(
             "<ThemeProviderClient {...props}>\n        <BackToTopProvider value={backToTop}>\n"
-            "          {children}\n          <BackToTop scope=\"root\" />\n        </BackToTopProvider>\n"
+            "          {children}\n          <BackToTop scope=\"root\" />\n          <SiteChat />\n        </BackToTopProvider>\n"
             "      </ThemeProviderClient>",
             entry,
         )
@@ -838,8 +857,13 @@ class TestManifest(unittest.TestCase):
             'from "@/components/custom/site-back-to-top"': 'from "./site-back-to-top"',
             'from "@/components/custom/landing/back-to-top-style"': 'from "./back-to-top-style"',
             'from "@/components/custom/landing/site-metadata"': 'from "./site-metadata"',
+            'from "@/components/custom/site-chat"': 'from "./site-chat"',
+            'from "@/components/custom/site-chat.client"': 'from "./site-chat.client"',
+            'from "@/components/custom/landing/site-chat"': 'from "./site-chat-rules"',
         }
         staged = {
+            "site-chat.tsx": os.path.join(SDK_ROOT, "templates", "components", "custom", "site-chat.tsx"),
+            "site-chat-rules.ts": os.path.join(LANDING, "site-chat.ts"),
             "site-back-to-top.ts": SITE_BACK_TO_TOP,
             "back-to-top-style.ts": BACK_TO_TOP_STYLE_REGISTRY,
             "site-metadata.ts": os.path.join(LANDING, "site-metadata.ts"),
@@ -863,6 +887,9 @@ class TestManifest(unittest.TestCase):
                     text = text.replace(old, new)
                 with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
                     f.write(text)
+            # The chat's page half has a stage of its own (test_site_chat.py).
+            with open(os.path.join(tmp, "site-chat.client.tsx"), "w", encoding="utf-8") as f:
+                f.write("export function SiteChatClient(_: Record<string, unknown>) { return null; }\n")
             with open(os.path.join(tmp, "stubs.d.ts"), "w", encoding="utf-8") as f:
                 f.write(TSC_THEME_STAGE_STUBS)
             config = dict(TSC_THEME_STAGE_CONFIG, include=["*.tsx", "*.ts", "*.d.ts"])
@@ -1190,9 +1217,9 @@ class TestManifest(unittest.TestCase):
                      "loginUrl={LANDING_CONFIG.loginUrl}", "signupUrl={LANDING_CONFIG.signupUrl}",
                      "session={session}", "dataMode={dataMode}"):
             self.assertIn(prop, wrapper, prop)
-        self.assertIn("<FrameSections sections={layout.before} session={session} dataMode={dataMode} />", wrapper)
+        self.assertIn("<FrameSections sections={layout.before} session={visitor} dataMode={dataMode} />", wrapper)
         self.assertIn('<main className="flex-1">{children}</main>', wrapper)
-        self.assertIn("<FrameSections sections={layout.after} session={session} dataMode={dataMode} />", wrapper)
+        self.assertIn("<FrameSections sections={layout.after} session={visitor} dataMode={dataMode} />", wrapper)
         self.assertIn("<BackToTop />", wrapper)
         for prop in ("id={domId}", "plans={[]}", "nav={[]}"):
             self.assertIn(prop, wrapper, prop)
@@ -1854,6 +1881,8 @@ class TestRegistryMarkers(unittest.TestCase):
         "raw.githubusercontent.com",
         # 1.65.0: where the maker's name in the site credit links (Ray 2026-11-21), a link and no asset.
         "cortexagency.co",
+        # 1.89.0: the name of the SVG language in an xmlns, not an address: nothing is ever loaded from it.
+        "www.w3.org",
     }
 
     def test_no_base_default_references_a_third_party_cdn(self):
@@ -4218,6 +4247,114 @@ class TestSiteShots(unittest.TestCase):
         passed = re.search(r"^# pass (\d+)$", run.stdout, re.M)
         self.assertIsNotNone(passed, run.stdout)
         self.assertGreaterEqual(int(passed.group(1)), 10)
+
+
+class TestSiteShotsFetch(unittest.TestCase):
+    """1.83.0: a shell's npm prebuild fetches the same pictures as plain
+    files. Run for real against a made-up repo on disk."""
+
+    FILES = {"desktop": (1200, 833), "option": (800, 500), "phone": (560, 1149)}
+    COMMIT = "a" * 40
+
+    def setUp(self):
+        if not shutil.which("node") or not shutil.which("git"):
+            self.skipTest("node or git not on PATH")
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.origin = os.path.join(tmp.name, "origin")
+        self.host = os.path.join(tmp.name, "host")
+        for src, to in ((SITE_SHOTS_RULES, "components/custom/landing/site-shots.ts"),
+                        (os.path.join(SDK_ROOT, "templates", "scripts", "site-shots-fetch.mjs"), "scripts/site-shots-fetch.mjs")):
+            os.makedirs(os.path.dirname(os.path.join(self.host, to)), exist_ok=True)
+            shutil.copy(src, os.path.join(self.host, to))
+        self.out = os.path.join(self.host, "public", "site-shots")
+
+    @staticmethod
+    def webp(width, height):
+        bits = (width - 1) | ((height - 1) << 14)
+        return (b"RIFF" + (56).to_bytes(4, "little") + b"WEBPVP8L" + (44).to_bytes(4, "little") + b"\x2f"
+                + bits.to_bytes(4, "little") + bytes(39))
+
+    def repo(self, name, branch="site-shots", spoil=None):
+        root = os.path.join(self.origin, "Acme", name)
+        shots = os.path.join(root, "shots", self.COMMIT)
+        os.makedirs(shots)
+        files = {}
+        for kind, (width, height) in self.FILES.items():
+            for theme in ("light", "dark"):
+                file, data = f"{kind}-{theme}.webp", self.webp(width, height)
+                files[file] = {"width": width, "height": height, "bytes": len(data),
+                               "sha256": hashlib.sha256(data).hexdigest()}
+                with open(os.path.join(shots, file), "wb") as out:
+                    out.write(data + (b"!" if file == spoil else b""))
+        manifest = {"schema": 1, "repo": f"Acme/{name}", "commit": self.COMMIT,
+                    "taken_at": "2026-12-26T00:00:00Z", "dir": f"shots/{self.COMMIT}", "files": files}
+        with open(os.path.join(root, "manifest.json"), "w") as out:
+            json.dump(manifest, out, indent=2)
+        git = ["git", "-C", root, "-c", "user.name=t", "-c", "user.email=t@t.invalid", "-c", "commit.gpgsign=false"]
+        for args in (["init", "-q", "-b", branch], ["add", "-A"], ["commit", "-qm", "shots"]):
+            subprocess.run(git + args, check=True, capture_output=True)
+        return manifest
+
+    def fetch(self, *repo):
+        env = {**os.environ, "SITE_SHOTS_GIT_ORIGIN": f"file://{self.origin}", "SITE_SHOTS_RETRY_MS": "1"}
+        return subprocess.run(["node", "--experimental-strip-types", "scripts/site-shots-fetch.mjs", *repo],
+                              cwd=self.host, env=env, capture_output=True, text=True, timeout=120)
+
+    def test_the_seven_files(self):
+        manifest = self.repo("shop")
+        run = self.fetch("Acme/shop")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([*manifest["files"], "manifest.json"]))
+        for file, entry in manifest["files"].items():
+            with open(os.path.join(self.out, file), "rb") as got:
+                self.assertEqual(hashlib.sha256(got.read()).hexdigest(), entry["sha256"], file)
+        self.assertEqual(json.loads(read(os.path.join(self.out, "manifest.json"))), manifest)
+
+    def test_a_spoiled_picture_stops_the_build_and_keeps_the_old_files(self):
+        self.repo("shop")
+        self.assertEqual(self.fetch("Acme/shop").returncode, 0)
+        self.repo("spoiled", spoil="phone-dark.webp")
+        run = self.fetch("Acme/spoiled")
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("phone-dark.webp", run.stderr)
+        self.assertEqual(len(os.listdir(self.out)), 7)
+        self.assertEqual(os.listdir(os.path.dirname(self.out)), ["site-shots"])
+
+    def test_no_branch_yet_is_no_fault(self):
+        self.repo("young", branch="main")
+        run = self.fetch("Acme/young")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_no_tidying_in_the_background_and_no_stop_when_the_folder_stays(self):
+        """28 December 2026: a build of usesticks.com stopped after its pictures were ready. git still wrote in the temporary
+        clone while the script took it away."""
+        self.repo("shop")
+        real, tools = shutil.which("git"), os.path.join(self.host, "tools")
+        os.makedirs(tools)
+        with open(os.path.join(tools, "git"), "w", encoding="utf-8") as f:
+            f.write(f'#!/bin/sh\necho "$@" >> "{self.host}/asked"\nexec "{real}" "$@"\n')
+        os.chmod(os.path.join(tools, "git"), 0o755)
+        # A removal that fails as it did there, for the temporary clone only.
+        with open(os.path.join(self.host, "stuck.mjs"), "w", encoding="utf-8") as f:
+            f.write('import fs from "node:fs/promises"; import { syncBuiltinESMExports } from "node:module";\n'
+                    'const rm = fs.rm; fs.rm = async (at, how) => { if (/site-shots-[^/]+$/.test(at)) throw Object.assign('
+                    'new Error("ENOTEMPTY: directory not empty"), { code: "ENOTEMPTY" }); return rm(at, how); }; syncBuiltinESMExports();\n')
+        with unittest.mock.patch.dict(os.environ, {"PATH": tools + os.pathsep + os.environ["PATH"], "TMPDIR": self.host,
+                                                   "NODE_OPTIONS": "--import " + os.path.join(self.host, "stuck.mjs")}):
+            run = self.fetch("Acme/shop")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("is left behind", run.stderr)
+        self.assertEqual(len(os.listdir(self.out)), 7)
+        asked = read(os.path.join(self.host, "asked")).splitlines()
+        self.assertTrue(asked and all("maintenance.auto=false" in line and "gc.auto=0" in line for line in asked), asked)
+
+    def test_an_unreadable_repo_or_no_name_stops_the_build(self):
+        for repo in (["Acme/gone"], []):
+            run = self.fetch(*repo)
+            self.assertEqual(run.returncode, 1, repo)
+            self.assertFalse(os.path.exists(self.out))
 
 
 if __name__ == "__main__":

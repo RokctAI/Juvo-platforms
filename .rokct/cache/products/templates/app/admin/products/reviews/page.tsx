@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/table";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function ProductReviewsPage() {
   const [reviews, setReviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +83,7 @@ export default function ProductReviewsPage() {
               reviews.map((review) => (
                 <TableRow key={review.name}>
                   <TableCell>
-                    {format(new Date(review.creation), "PPP")}
+                    {format(storedMoment(review.creation), "PPP")}
                   </TableCell>
                   <TableCell>{review.product}</TableCell>
                   <TableCell>{review.user}</TableCell>

@@ -1,6 +1,6 @@
 {
   "name": "products_sdk",
-  "version": "1.3.2",
+  "version": "1.3.5",
   "installs": [
     {
       "from": "templates/app/actions/products/upload.ts",
@@ -155,7 +155,8 @@
     "components/ui/label.tsx",
     "components/ui/loading-shapes.tsx",
     "components/ui/table.tsx",
-    "components/ui/textarea.tsx"
+    "components/ui/textarea.tsx",
+    "app/lib/stored-time.ts"
   ],
   "_comment": {
     "app/actions/merchants/admin/shops.ts": "commerce/merchants (merchants_sdk)"

@@ -121,7 +121,7 @@ export default function ProductsPage() {
                   </TableCell>
                   <TableCell className="font-medium">{product.title}</TableCell>
                   <TableCell>{product.category}</TableCell>
-                  <TableCell>${product.price?.toFixed(2)}</TableCell>
+                  <TableCell>R{product.price.toFixed(2)}</TableCell>
                   <TableCell>
                     <Badge
                       variant={

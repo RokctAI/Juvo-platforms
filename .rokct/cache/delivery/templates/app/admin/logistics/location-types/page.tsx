@@ -70,10 +70,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { storedMoment } from "@/app/lib/stored-time";
 
 function formatLastSeen(value: string | null): string {
   if (!value) return "Not recorded";
-  const seen = new Date(value.replace(" ", "T"));
+  const seen = storedMoment(value);
   if (Number.isNaN(seen.getTime())) return value;
   return seen.toLocaleString();
 }

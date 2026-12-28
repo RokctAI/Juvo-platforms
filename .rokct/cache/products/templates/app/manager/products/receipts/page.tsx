@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/table";
 
 import t from "@/app/lib/i18n";
+import { storedMoment } from "@/app/lib/stored-time";
 export default function ReceiptsPage() {
   const [receipts, setReceipts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,7 +108,7 @@ export default function ReceiptsPage() {
                     </TableCell>
                     <TableCell>{receipt.status || "Active"}</TableCell>
                     <TableCell>
-                      {new Date(receipt.creation).toLocaleDateString()}
+                      {storedMoment(receipt.creation).toLocaleDateString()}
                     </TableCell>
                   </TableRow>
                 ))

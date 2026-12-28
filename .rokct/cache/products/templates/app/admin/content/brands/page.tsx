@@ -19,7 +19,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import { getBrands } from "@/app/actions/base/admin/content";
+import { getAllBrands } from "@/app/actions/products/admin/products";
 import { Card, CardContent } from "@/components/ui/card";
 import { CardsPageLoading } from "@/components/ui/loading-shapes";
 
@@ -31,7 +31,7 @@ export default function AdminBrandsPage() {
   useEffect(() => {
     async function fetchBrands() {
       try {
-        const data = await getBrands();
+        const data = await getAllBrands();
         setBrands(data);
       } catch (error) {
         console.error("Error fetching brands:", error);
