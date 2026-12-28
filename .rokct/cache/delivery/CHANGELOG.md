@@ -1,4 +1,27 @@
 # Changelog
+## 1.7.1
+
+* When a place type was made reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.7.0
+
+* The app pictures on the Juvo site are fetched while the site is built and served as plain files (Ray 2026-12-26: "Why don't those pictures not fetch during build and keep as files not in memory?"). Before, the running site fetched them from GitHub and resized them on the server, and kept the memory it used for that. `scripts/juvo-tour-fetch.mjs` gets each app's newest guide and pictures over git in one transfer and makes them in the widths the pages ask for; a build that can't get one stops, so the live site keeps what it has. The `/juvo/tour` route and Next's image optimizer are out of these pages. New pictures arrive with the next build. The host must run the script as its npm `prebuild` and have `sharp`. Built by Claude Duet.
+
+## 1.6.4
+
+* Juvo's "Forgot password" page no longer says that you can't reset a password yourself: the page does that now, with a code by email (found on the live page, 2026-12-23). Built by Claude Duet.
+
+## 1.6.3
+
+* The demo sign-in addresses on Juvo's app pages are hidden from the programs that collect addresses for spam (Ray 2026-12-23: "Hide emails everywhere then so all sites have it hidden to bots"). They show and copy as before. Needs base_sdk 1.82.0. Built by Claude Duet.
+## 1.6.2
+
+* The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.6.1
+
+* Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.6.0
 
 * platform.juvo.app/landing no longer shows the old generic page ("Last-mile deliveries on a white-label delivery platform"). It sends visitors to the Juvo home at /, which has been the real home page since 1.2.0. Uses base_sdk 1.75.0's landing-redirect registry (needs base_sdk >= 1.75.0). Built by Claude Duet.

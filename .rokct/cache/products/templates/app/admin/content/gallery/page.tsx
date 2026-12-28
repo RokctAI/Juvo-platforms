@@ -16,12 +16,12 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { getGallery } from "@/app/actions/base/admin/content";
 import { Card, CardContent } from "@/components/ui/card";
+import { CardsPageLoading } from "@/components/ui/loading-shapes";
 
 import t from "@/app/lib/i18n";
 export default function AdminGalleryPage() {
@@ -43,11 +43,7 @@ export default function AdminGalleryPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("products.shop_gallery")} grid="grid gap-6 md:grid-cols-3 lg:grid-cols-4" picture className="p-8 space-y-8" />;
   }
 
   return (

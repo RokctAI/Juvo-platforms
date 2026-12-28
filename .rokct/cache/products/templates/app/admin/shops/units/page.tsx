@@ -16,7 +16,6 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -29,6 +28,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { TablePageLoading } from "@/components/ui/loading-shapes";
 import {
   Table,
   TableBody,
@@ -59,11 +59,7 @@ export default function ShopUnitsPage() {
   }
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center h-96">
-        <RiLoader4Line className="size-8 animate-spin" />
-      </div>
-    );
+    return <TablePageLoading columns={3} className="space-y-6" />;
   }
 
   return (

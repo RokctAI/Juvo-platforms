@@ -25,8 +25,9 @@ Stdlib only.
 
 The rules pinned here are the ones a later edit could break quietly:
 
-* the pictures come from each paas repo's tour output at run time, so no
-  screenshot is committed and the proxy route only serves tour file names;
+* the pictures come from each paas repo's tour output while the site is
+  built, so no screenshot is committed, and the running site neither fetches
+  nor resizes one;
 * download links come from each repo's latest GitHub release, never the
   debug APK, the .aab or the update bundle;
 * the demo accounts are the three ``@demo.rokct.ai`` logins auth_sdk's
@@ -52,7 +53,6 @@ MANIFEST = os.path.join(SDK_ROOT, "manifest.json")
 CHANGELOG = os.path.join(SDK_ROOT, "CHANGELOG.md")
 TEMPLATES = os.path.join(SDK_ROOT, "templates")
 
-VERSION = "1.6.0"
 
 JUVO = "components/custom/juvo"
 COPY = JUVO + "/juvo-copy.ts"
@@ -63,11 +63,12 @@ LOAD = JUVO + "/juvo-load.ts"
 PARTS = JUVO + "/juvo-parts.tsx"
 CLIENT = JUVO + "/juvo-client.tsx"
 APPS = "components/custom/landing/delivery-apps.ts"
-ROUTE = "app/juvo/tour/[app]/[device]/[file]/route.ts"
+FETCH = "scripts/juvo-tour-fetch.mjs"
+MEDIA = JUVO + "/juvo-media.tsx"
 APP_PAGE = "app/apps/[app]/page.tsx"
 HOME = "app/(chat)/page.tsx"
 
-INSTALLED_DIRS = ("components/custom/juvo", "app/apps", "app/juvo", "public/juvo")
+INSTALLED_DIRS = ("components/custom/juvo", "app/apps", "public/juvo")
 
 DEMO_LOGINS = {
     "customer": "customer@demo.rokct.ai",
@@ -107,11 +108,10 @@ class ManifestTest(unittest.TestCase):
         with open(MANIFEST, encoding="utf-8") as fh:
             self.manifest = json.load(fh)
 
-    def test_version_and_changelog_head(self):
-        self.assertEqual(self.manifest["version"], VERSION)
+    def test_changelog_leads_with_the_manifest_version(self):
         with open(CHANGELOG, encoding="utf-8") as fh:
             lines = [l.rstrip("\n") for l in fh if l.strip()]
-        self.assertEqual(lines[1], "## %s" % VERSION)
+        self.assertEqual(lines[1], "## %s" % self.manifest["version"])
 
     def test_installs_the_site_directories(self):
         pairs = {(i["from"], i["to"]) for i in self.manifest["installs"]}
@@ -142,18 +142,35 @@ class NoCommittedShotsTest(unittest.TestCase):
                     found.append(os.path.relpath(os.path.join(root, f), TEMPLATES))
         self.assertEqual(found, [])
 
-    def test_images_resolve_through_the_proxy_route(self):
+    def test_images_resolve_to_the_files_the_build_makes(self):
         tour = read(TOUR)
-        self.assertIn("`/juvo/tour/${app}/${device}/${file}`", tour)
+        self.assertIn("`/juvo/tour/${app}/${device}/${name}`", tour)
         self.assertIn('JUVO_TOUR_BRANCH = "main"', tour)
         self.assertIn('"marketing/tour/feature-guide.md"', tour)
 
-    def test_route_validates_before_fetching(self):
-        route = read(ROUTE)
-        for guard in ("isJuvoAppId", "isJuvoTourDevice", "isJuvoTourFile", "checkJuvoTourBytes"):
-            self.assertIn(guard, route)
-        self.assertLess(route.index("isJuvoTourFile"), route.index("fetch("))
-        self.assertIn("nosniff", route)
+    def test_build_step_is_installed_and_validates(self):
+        with open(MANIFEST, encoding="utf-8") as fh:
+            pairs = {(i["from"], i["to"]) for i in json.load(fh)["installs"]}
+        self.assertIn(("templates/" + FETCH, FETCH), pairs)
+        fetch = read(FETCH)
+        for guard in ("isJuvoTourFile", "checkJuvoTourBytes", "process.exitCode = 1"):
+            self.assertIn(guard, fetch)
+
+    def test_running_site_fetches_and_resizes_no_picture(self):
+        self.assertFalse(os.path.exists(os.path.join(TEMPLATES, "app/juvo")))
+        self.assertNotIn("next/image", read(MEDIA))
+        self.assertNotIn("RAW_ORIGIN", read(LOAD))
+        self.assertEqual(read(LOAD).count("fetch("), 1)  # the releases API
+
+    def test_build_makes_every_kind_of_picture_the_copy_draws(self):
+        copy, tour = read(COPY), read(TOUR)
+        tablets = {a for a, rest in re.findall(r'shot\("(\w+)", ([^\n]*?)\)', copy) if rest.endswith('"tablet"')}
+        listed = re.search(r"JUVO_TOUR_TABLET_APPS[^=]*= \[(.*?)\]", tour).group(1)
+        self.assertEqual(tablets, set(re.findall(r'"(\w+)"', listed)))
+        block = tour[tour.index("export const JUVO_TOUR_SCREENS"):]
+        block = block[: block.index("};")]
+        for svg in re.findall(r'"([\w.-]+\.svg)"', "".join(re.findall(r"svg: \{.*?\}", copy))):
+            self.assertIn('"%s"' % svg, block)
 
 
 class TourParsingTest(unittest.TestCase):
@@ -226,8 +243,10 @@ class DemoAccountsTest(unittest.TestCase):
         apps = read(APPS)
         block = apps[apps.index("export const DELIVERY_DEMO_LOGINS"):]
         block = block[: block.index("};")]
-        found = dict(re.findall(r"(\w+): \"([^\"]+)\"", block))
+        found = {app: name + "@" + site for app, name, site in re.findall(r"(\w+): \{ name: \"([^\"]+)\", site: \"([^\"]+)\" \}", block)}
         self.assertEqual(found, DEMO_LOGINS)
+        # Ray 2026-12-23: no public page carries an address in one piece.
+        self.assertNotRegex(re.sub(r"//.*|/\*.*?\*/", "", apps + read(COPY), flags=re.S), r"[\w.]+@demo\.")
 
     def test_every_app_page_signs_in_with_its_own_login(self):
         copy = read(COPY)

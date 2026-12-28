@@ -19,14 +19,30 @@
 import { paasCall } from "@/app/services/base/platform-gateway";
 import { revalidatePath } from "next/cache";
 
+// The server answers in the manager app's shape; these pages read plain rows.
+function row(p: any) {
+  return {
+    name: p.id,
+    title: p.translation?.title ?? p.id,
+    description: p.translation?.description ?? "",
+    image: p.img ?? "",
+    price: Number(p.price) || 0,
+    active: p.active ? 1 : 0,
+    allow_credit: p.allow_credit ? 1 : 0,
+    status: p.status,
+    category: p.category?.translation?.title ?? "",
+    unit: p.unit?.translation?.title ?? "",
+  };
+}
+
 export async function getProducts(page: number = 1, perPage: number = 20) {
   try {
     const start = (page - 1) * perPage;
-    const products = await paasCall("api.seller_product.get_seller_products", {
+    const answer = await paasCall("api.seller_product.get_seller_products", {
       limit_start: start,
       limit_page_length: perPage,
     });
-    return products;
+    return (answer?.data ?? []).map(row);
   } catch (error) {
     console.error("Failed to fetch products:", error);
     return [];
@@ -35,9 +51,7 @@ export async function getProducts(page: number = 1, perPage: number = 20) {
 
 export async function getProduct(name: string): Promise<any> {
   try {
-    // Registered in commerce/merchants/frappe manifest `whitelisted_methods`;
-    // the method returns `{ data: <Product doc as dict> }` (empty `data` when
-    // the product does not exist).
+    // `data` is empty when the product isn't there.
     const result = await paasCall("api.seller_product.get_product_details", {
       product_name: name,
     });
@@ -45,7 +59,7 @@ export async function getProduct(name: string): Promise<any> {
     if (!product || Object.keys(product).length === 0) {
       return null;
     }
-    return product;
+    return row(product);
   } catch (error) {
     console.error("Failed to fetch product:", error);
     return null;
@@ -54,10 +68,10 @@ export async function getProduct(name: string): Promise<any> {
 
 export async function createProduct(data: any) {
   try {
-    const product = await paasCall("api.seller_product.create_seller_product", {
+    const answer = await paasCall("api.seller_product.create_seller_product", {
       product_data: data,
     });
-    return product;
+    return row(answer.data);
   } catch (error) {
     console.error("Failed to create product:", error);
     throw error;
@@ -66,11 +80,11 @@ export async function createProduct(data: any) {
 
 export async function updateProduct(name: string, data: any) {
   try {
-    const product = await paasCall("api.seller_product.update_seller_product", {
+    const answer = await paasCall("api.seller_product.update_seller_product", {
       product_name: name,
       product_data: data,
     });
-    return product;
+    return row(answer.data);
   } catch (error) {
     console.error("Failed to update product:", error);
     throw error;

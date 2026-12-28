@@ -17,19 +17,21 @@
  */
 
 // One tour picture inside a device frame (delivery_sdk 1.2.0). The picture
-// is fetched live through /juvo/tour/... (juvo-tour.ts) and sized by Next's
-// image optimizer, so a 1080 x 1920 tour PNG reaches a phone frame as a
-// small WebP. When the route cannot hand the picture over (GitHub down
-// before any copy was cached, a step renamed since the guide was read), the
-// <img> is dropped and the frame keeps its screen-coloured face instead of
-// a broken-image glyph.
+// is a file the build made in a few widths (juvo-tour.ts), and the browser
+// takes the one that fits the frame, so a 1080 x 1920 tour PNG reaches a
+// phone frame as a small WebP. Next's image optimizer is left out on
+// purpose (1.7.0): it resized each picture on the live server and kept the
+// memory it needed for that. When a picture is missing, the <img> is
+// dropped and the frame keeps its screen-coloured face instead of a
+// broken-image glyph.
 
-import Image from "next/image";
 import { useState } from "react";
 
 /** A tour picture, resolved against today's guide. */
 export interface JuvoImage {
   src: string;
+  /** The same picture in every width the build made. */
+  srcSet: string;
   width: number;
   height: number;
   alt: string;
@@ -49,13 +51,17 @@ export function JuvoImg({
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="jv-missing" role="img" aria-label={img.alt} />;
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
       src={img.src}
+      srcSet={img.srcSet}
       width={img.width}
       height={img.height}
       alt={img.alt}
       sizes={sizes}
-      preload={preload}
+      loading={preload ? "eager" : "lazy"}
+      fetchPriority={preload ? "high" : undefined}
+      decoding="async"
       className={className}
       onError={() => setFailed(true)}
     />

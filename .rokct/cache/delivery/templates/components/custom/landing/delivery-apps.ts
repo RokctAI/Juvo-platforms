@@ -78,6 +78,8 @@
 // set where the shell is built.
 
 /** Ray's three apps, in his order. */
+import { wholeEmail } from "@/components/custom/landing/hidden-email";
+
 export type DeliveryAppId = "customer" | "manager" | "driver";
 
 export type DeliveryBuildId = "android" | "desktop" | "ios";
@@ -257,12 +259,13 @@ export const DELIVERY_DEMO_ENV = {
 /**
  * The demo addresses every build of the three apps signs in locally
  * (auth_sdk >= 1.13.0 demo_sign_in.dart), one per app, used when the
- * deployment sets no login of its own (1.2.0).
+ * deployment sets no login of its own (1.2.0). In two parts since 1.6.3: a
+ * public page never carries an address in one piece (base_sdk 1.82.0).
  */
-export const DELIVERY_DEMO_LOGINS: Record<DeliveryAppId, string> = {
-  customer: "customer@demo.rokct.ai",
-  manager: "manager@demo.rokct.ai",
-  driver: "driver@demo.rokct.ai",
+export const DELIVERY_DEMO_LOGINS: Record<DeliveryAppId, { name: string; site: string }> = {
+  customer: { name: "customer", site: "demo.rokct.ai" },
+  manager: { name: "manager", site: "demo.rokct.ai" },
+  driver: { name: "driver", site: "demo.rokct.ai" },
 };
 
 export interface DeliveryDemoAccount {
@@ -303,17 +306,17 @@ const account = (
 export function readDeliveryDemoDetails(): DeliveryDemoDetails {
   const accounts: DeliveryDemoDetails["accounts"] = {};
   const customer = account(
-    process.env.NEXT_PUBLIC_JUVO_DEMO_CUSTOMER_LOGIN || DELIVERY_DEMO_LOGINS.customer,
+    process.env.NEXT_PUBLIC_JUVO_DEMO_CUSTOMER_LOGIN || wholeEmail(DELIVERY_DEMO_LOGINS.customer),
     process.env.NEXT_PUBLIC_JUVO_DEMO_CUSTOMER_PASSWORD,
   );
   if (customer) accounts.customer = customer;
   const manager = account(
-    process.env.NEXT_PUBLIC_JUVO_DEMO_MANAGER_LOGIN || DELIVERY_DEMO_LOGINS.manager,
+    process.env.NEXT_PUBLIC_JUVO_DEMO_MANAGER_LOGIN || wholeEmail(DELIVERY_DEMO_LOGINS.manager),
     process.env.NEXT_PUBLIC_JUVO_DEMO_MANAGER_PASSWORD,
   );
   if (manager) accounts.manager = manager;
   const driver = account(
-    process.env.NEXT_PUBLIC_JUVO_DEMO_DRIVER_LOGIN || DELIVERY_DEMO_LOGINS.driver,
+    process.env.NEXT_PUBLIC_JUVO_DEMO_DRIVER_LOGIN || wholeEmail(DELIVERY_DEMO_LOGINS.driver),
     process.env.NEXT_PUBLIC_JUVO_DEMO_DRIVER_PASSWORD,
   );
   if (driver) accounts.driver = driver;

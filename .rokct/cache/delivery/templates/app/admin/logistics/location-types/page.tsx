@@ -33,7 +33,6 @@
 "use client";
 
 import {
-  RiLoader4Line,
   RiMapPinLine,
   RiAddLine,
   RiRefreshLine,
@@ -61,6 +60,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ShimmerMark, TableRowsLoading } from "@/components/ui/loading-shapes";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -70,10 +70,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { storedMoment } from "@/app/lib/stored-time";
 
 function formatLastSeen(value: string | null): string {
   if (!value) return "Not recorded";
-  const seen = new Date(value.replace(" ", "T"));
+  const seen = storedMoment(value);
   if (Number.isNaN(seen.getTime())) return value;
   return seen.toLocaleString();
 }
@@ -239,7 +240,7 @@ export default function LocationTypesPage() {
             </div>
             <Button onClick={handleAdd} disabled={adding}>
               {adding ? (
-                <RiLoader4Line className="mr-2 size-4 animate-spin" />
+                <ShimmerMark className="mr-2" />
               ) : (
                 <RiAddLine className="mr-2 size-4" />
               )}
@@ -269,11 +270,7 @@ export default function LocationTypesPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
-                    <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                  </TableCell>
-                </TableRow>
+                <TableRowsLoading columns={4} />
               ) : loadFailed ? (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
@@ -325,7 +322,7 @@ export default function LocationTypesPage() {
                           }
                         />
                         {savingType === row.name && (
-                          <RiLoader4Line className="size-4 animate-spin" />
+                          <ShimmerMark />
                         )}
                       </div>
                     </TableCell>
@@ -359,11 +356,7 @@ export default function LocationTypesPage() {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
-                    <RiLoader4Line className="size-6 animate-spin mx-auto" />
-                  </TableCell>
-                </TableRow>
+                <TableRowsLoading columns={4} />
               ) : loadFailed ? (
                 <TableRow>
                   <TableCell
@@ -413,7 +406,7 @@ export default function LocationTypesPage() {
                           onClick={() => handlePromote(row)}
                         >
                           {promoting === row.custom_type && (
-                            <RiLoader4Line className="mr-2 size-4 animate-spin" />
+                            <ShimmerMark className="mr-2" />
                           )}
                           Promote
                         </Button>

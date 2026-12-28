@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.3.5
+
+* The shop's product and category pages read the new server's answers: names, prices in rand, the category and the unit by name. Goes with the server part of the same change (queue item 701). Built by Claude Duet.
+
+## 1.3.4
+
+* The shop's own pages read the shop's own lists of categories and brands; the administrator's pages read the lists customers see, which the new server answers in the app's shape (queue items 596 and 597). Built by Claude Duet.
+
+## 1.3.3
+
+* When a receipt or a review was made reads on the reader's own clock, not two hours early. Uses base_sdk 1.84.0's `storedMoment`, so base goes first (queue item 550). Built by Claude Duet.
+
+## 1.3.2
+
+* The small spinners (pressed buttons, uploads, refresh and saving lines) shimmer instead, in the colour of the text beside them (Ray 2026-12-22: "no spinners, shimmers only"). Uses `ShimmerMark` from base. Built by Claude Duet.
+
+## 1.3.1
+
+* Page and section loading shows shimmers in the shape of what is coming, never a spinner (queue item 375).
+
 ## 1.3.0
 
 * feat(i18n): 53 hardcoded screen labels, headings, buttons,

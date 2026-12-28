@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiAddLine, RiPencilLine, RiDeleteBinLine, RiArrowRightSLine, RiArrowDownSLine } from "@remixicon/react";
+import { RiAddLine, RiPencilLine, RiDeleteBinLine, RiArrowRightSLine, RiArrowDownSLine } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -52,6 +52,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CardsPageLoading, ShimmerMark } from "@/components/ui/loading-shapes";
 import t from "@/app/lib/i18n";
 
 export default function ExtrasPage() {
@@ -178,11 +179,7 @@ export default function ExtrasPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("app.paas.dashboard.products.extras.title")} grid="grid gap-4" className="p-8 space-y-8" />;
   }
 
   return (
@@ -343,7 +340,7 @@ export default function ExtrasPage() {
           <DialogFooter>
             <Button onClick={handleGroupSubmit} disabled={processing}>
               {processing ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <ShimmerMark />
               ) : (
                 t("common.save")
               )}
@@ -402,7 +399,7 @@ export default function ExtrasPage() {
           <DialogFooter>
             <Button onClick={handleValueSubmit} disabled={processing}>
               {processing ? (
-                <RiLoader4Line className="size-4 animate-spin" />
+                <ShimmerMark />
               ) : (
                 t("common.create")
               )}

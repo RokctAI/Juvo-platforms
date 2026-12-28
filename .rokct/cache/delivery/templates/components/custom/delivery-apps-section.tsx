@@ -51,6 +51,7 @@ import {
   type DeliveryAppBuild,
   type DeliveryDemoAccount,
 } from "@/components/custom/landing/delivery-apps";
+import { EmailText } from "@/components/custom/email-text";
 import { DELIVERY_PAGE_SECTIONS } from "@/components/custom/landing/delivery-page-sections";
 import type { PageSectionMeta } from "@/components/custom/landing/page-sections";
 
@@ -89,7 +90,7 @@ function TryItBlock({
         {rows.map(([term, value]) => (
           <React.Fragment key={term}>
             <dt className="text-zinc-600 dark:text-zinc-400">{tx(term)}</dt>
-            <dd className="break-all font-mono text-zinc-900 dark:text-white">{tx(value)}</dd>
+            <dd className="break-all font-mono text-zinc-900 dark:text-white"><EmailText text={tx(value)} link={false} /></dd>
           </React.Fragment>
         ))}
       </dl>

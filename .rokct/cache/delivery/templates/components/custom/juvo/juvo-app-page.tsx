@@ -27,13 +27,15 @@
 import { RiAndroidLine, RiArrowRightSLine, RiArrowRightUpLine, RiDownload2Line, RiWindowsLine } from "@remixicon/react";
 import Link from "next/link";
 
-import { JuvoCopy, JuvoDeviceSwitch } from "./juvo-client";
+import { HiddenEmail } from "@/components/custom/hidden-email.client";
+
+import { JuvoCopyEmail, JuvoDeviceSwitch } from "./juvo-client";
 import { JUVO_APP_COMMON, JUVO_APP_ORDER, JUVO_APP_PAGES, juvoAppHref, type JuvoAppPage, type JuvoChapter } from "./juvo-copy";
 import { JuvoGlyph } from "./juvo-icons";
 import type { JuvoTour } from "./juvo-load";
 import { Device, Display, JuvoFrame, Phone, Tablet, ThemedScreen, resolveShot, type JuvoTours } from "./juvo-parts";
 import { formatBuildSize, type JuvoBuild } from "./juvo-releases";
-import { JUVO_TOUR_SIZES, isExcluded, juvoTourSrc, stepFor, type JuvoAppId, type JuvoTourStep } from "./juvo-tour";
+import { JUVO_TOUR_SIZES, isExcluded, juvoTourSrc, juvoTourSrcSet, stepFor, type JuvoAppId, type JuvoTourStep } from "./juvo-tour";
 
 import { tx } from "@/app/lib/i18n/phrases";
 /** The steps the full tour shows: the guide's, minus the README gallery's exclusions and the page's own skips. */
@@ -132,7 +134,13 @@ function GalleryGrid({ app, steps, device }: { app: JuvoAppId; steps: JuvoTourSt
   return (
     <div className={device === "tablet" ? "gallery wide" : "gallery"}>
       {steps.map((s) => {
-        const img = { src: juvoTourSrc(app, device, s.file), width: size.width, height: size.height, alt: s.title };
+        const img = {
+          src: juvoTourSrc(app, device, s.file),
+          srcSet: juvoTourSrcSet(app, device, s.file),
+          width: size.width,
+          height: size.height,
+          alt: s.title,
+        };
         return (
           <figure key={s.file}>
             {device === "tablet" ? (
@@ -227,8 +235,8 @@ function Demo({ app, page, builds }: { app: JuvoAppId; page: JuvoAppPage; builds
             <div className="field">
               <span className="flabel">{tx(c.email)}</span>
               <div className="val">
-                <code>{tx(page.demo.email)}</code>
-                <JuvoCopy value={page.demo.email} label={c.copy} done={c.copied} />
+                <code><HiddenEmail {...page.demo.email} link={false} /></code>
+                <JuvoCopyEmail email={page.demo.email} label={c.copy} done={c.copied} />
               </div>
             </div>
             <div className="field">

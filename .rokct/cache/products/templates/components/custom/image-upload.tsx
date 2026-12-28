@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiUploadLine, RiCloseLine, RiImageLine as ImageIcon } from "@remixicon/react";
+import { RiUploadLine, RiCloseLine, RiImageLine as ImageIcon } from "@remixicon/react";
 import Image from "next/image";
 import { useState, useRef } from "react";
 import { toast } from "sonner";
@@ -25,6 +25,7 @@ import { uploadFile } from "@/app/actions/products/upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import t from "@/app/lib/i18n";
 interface ImageUploadProps {
@@ -117,7 +118,7 @@ export function ImageUpload({
             className="flex flex-col items-center justify-center size-full cursor-pointer"
           >
             {uploading ? (
-              <RiLoader4Line className="size-12 animate-spin text-muted-foreground" />
+              <Skeleton className="size-full" />
             ) : (
               <>
                 <ImageIcon className="size-12 text-muted-foreground mb-2" />

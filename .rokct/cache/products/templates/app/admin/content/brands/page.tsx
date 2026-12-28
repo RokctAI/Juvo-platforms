@@ -16,12 +16,12 @@
 
 "use client";
 
-import { RiLoader4Line } from "@remixicon/react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-import { getBrands } from "@/app/actions/base/admin/content";
+import { getAllBrands } from "@/app/actions/products/admin/products";
 import { Card, CardContent } from "@/components/ui/card";
+import { CardsPageLoading } from "@/components/ui/loading-shapes";
 
 import t from "@/app/lib/i18n";
 export default function AdminBrandsPage() {
@@ -31,7 +31,7 @@ export default function AdminBrandsPage() {
   useEffect(() => {
     async function fetchBrands() {
       try {
-        const data = await getBrands();
+        const data = await getAllBrands();
         setBrands(data);
       } catch (error) {
         console.error("Error fetching brands:", error);
@@ -43,11 +43,7 @@ export default function AdminBrandsPage() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <CardsPageLoading title={t("products.brands")} grid="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6" picture className="p-8 space-y-8" />;
   }
 
   return (

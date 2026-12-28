@@ -42,7 +42,6 @@ MANIFEST = os.path.join(SDK_ROOT, "manifest.json")
 CHANGELOG = os.path.join(SDK_ROOT, "CHANGELOG.md")
 TEMPLATES = os.path.join(SDK_ROOT, "templates")
 
-VERSION = "1.6.0"
 
 ACTIONS = "templates/app/actions/delivery/admin/location-types.ts"
 PAGE = "templates/app/admin/logistics/location-types/page.tsx"
@@ -226,7 +225,7 @@ class PageTests(unittest.TestCase):
     def test_page_has_the_three_states(self):
         # Loading, could-not-load and nothing-here are distinct screens: an
         # empty vocabulary and an unanswered call must not read the same.
-        self.assertIn("animate-spin", self.page)
+        self.assertIn("<TableRowsLoading", self.page)
         self.assertIn("did not load", self.page)
         self.assertIn("No kinds of place yet", self.page)
         self.assertIn("Nothing to promote", self.page)
@@ -293,14 +292,11 @@ class ManifestTests(unittest.TestCase):
         with open(MANIFEST, encoding="utf-8") as fh:
             self.manifest = json.load(fh)
 
-    def test_version(self):
-        self.assertEqual(self.manifest["version"], VERSION)
-
     def test_changelog_leads_with_this_version(self):
         with open(CHANGELOG, encoding="utf-8") as fh:
             lines = [line.strip() for line in fh if line.strip()]
         self.assertEqual(lines[0], "# Changelog")
-        self.assertEqual(lines[1], "## %s" % VERSION)
+        self.assertEqual(lines[1], "## %s" % self.manifest["version"])
 
     def test_installs_place_the_three_files(self):
         installs = {

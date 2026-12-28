@@ -16,7 +16,7 @@
 
 "use client";
 
-import { RiLoader4Line, RiArrowLeftLine, RiSaveLine } from "@remixicon/react";
+import { RiArrowLeftLine, RiSaveLine } from "@remixicon/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -33,6 +33,7 @@ import { ImageUpload } from "@/components/custom/image-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormPageLoading, ShimmerMark } from "@/components/ui/loading-shapes";
 import { Textarea } from "@/components/ui/textarea";
 import t from "@/app/lib/i18n";
 
@@ -120,11 +121,7 @@ export default function ProductFormPage({ params }: ProductFormProps) {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <RiLoader4Line className="size-8 animate-spin text-gray-500" />
-      </div>
-    );
+    return <FormPageLoading className="p-8 max-w-2xl mx-auto space-y-8" />;
   }
 
   return (
@@ -265,7 +262,7 @@ export default function ProductFormPage({ params }: ProductFormProps) {
         <Button type="submit" className="w-full" disabled={saving}>
           {saving ? (
             <>
-              <RiLoader4Line className="mr-2 size-4 animate-spin" />
+              <ShimmerMark className="mr-2" />
               {t("common.saving")}
             </>
           ) : (
